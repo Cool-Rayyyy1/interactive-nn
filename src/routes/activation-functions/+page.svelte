@@ -17,20 +17,22 @@
 			<h1>What is an Activation Function?</h1>
 
 			<p>
-				An activation function helps a neural network decide
-				<strong>how strongly a neuron should respond</strong>
-				to information.
+				A neuron multiplies each input by a weight, adds the results, and adds a bias.
+				An <strong>activation function</strong> then turns that total into the neuron's output.
+				A step function outputs either 0 or 1. A sigmoid can respond gradually, with outputs between 0 and 1.
 			</p>
 
 			<p>
-				You can think of it like a decision switch:
-				should the neuron activate a little, a lot, or not at all?
+				<strong>Why do we need activation functions?</strong> If every layer only computes weighted
+				sums and adds biases, those layers combine into a single weighted sum plus a bias.
+				Adding more layers still gives a straight-line relationship for a single input.
+				Nonlinear activation functions let the network learn relationships whose slope changes.
 			</p>
 
 			<p>
-				Without activation functions, neural networks could only learn
-				simple straight-line relationships and would not be able to recognize
-				complex patterns like images, handwriting, or speech.
+				For example, a straight-line model predicts the same score increase for every extra hour
+				of studying. With nonlinear activations, a network can learn a curve that levels off as
+				extra hours of studying make less difference.
 			</p>
 		</div>
 

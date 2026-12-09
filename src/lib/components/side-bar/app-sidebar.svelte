@@ -14,8 +14,12 @@
             url: '/getting-started#perceptrons'
           },
           {
-            title: 'Building on Perceptrons',
+            title: 'Neural Network',
             url: '/getting-started#building-on-perceptrons'
+          },
+          {
+            title: 'Loss Function',
+            url: '/getting-started#loss-function'
           }
         ]
       },
@@ -46,7 +50,7 @@
         ]
       },
       {
-        title: 'Perceptrons',
+        title: 'Interactive Perceptron',
         // url: '/one-input-perceptrons',
         items: [
           {
@@ -69,7 +73,7 @@
         ]
       },
       {
-        title: 'Calculus',
+        title: 'Underlying Math',
         url: '/calculus',
         items: [
           {

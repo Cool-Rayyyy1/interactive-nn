@@ -19,6 +19,7 @@
 		inputs: { segment: 'Inputs', path: '/getting-started#inputs' },
 		outputs: { segment: 'Outputs', path: '/getting-started#outputs' },
 		perceptrons: { segment: 'Perceptrons', path: '/getting-started#perceptrons' },
+		'loss-function': { segment: 'Loss Function', path: '/getting-started#loss-function' },
 		'activation-functions': { segment: 'Activation Functions', path: '/activation-functions' },
 		'what-is-an-activation-function': {
 			segment: 'What is an Activation Function?',
@@ -65,7 +66,7 @@
 			path: '/four-neuron-perceptron'
 		},
 		calculus: {
-			segment: 'Calculus',
+			segment: 'Underlying Math',
 			path: '/calculus'
 		},
 		motivation: {
@@ -74,7 +75,7 @@
 		},
 		derivatives: {
 			segment: 'Derivatives',
-			path: '/calculus/derivative'
+			path: '/calculus/derivatives'
 		},
 		'derivatives-of-activation-functions': {
 			segment: 'Derivatives of Activation Functions',

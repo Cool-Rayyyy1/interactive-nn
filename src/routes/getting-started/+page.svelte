@@ -5,6 +5,7 @@
 	import { binary_step, weighted_sum, weighted_sum_example } from '$lib/math/latex';
 	import WeatherPerceptron from '$lib/flows/weather-perceptron.svelte';
 	import Mlp from '$lib/flows/mlp.svelte';
+	import LossExplorer from '$lib/components/charts/loss-explorer.svelte';
 </script>
 
 <div class="mt-4 flex justify-center">
@@ -294,7 +295,7 @@
 			</li>
 		</ul>
 
-		<h3 id="building-on-perceptrons">Building on Perceptrons</h3>
+		<h3 id="building-on-perceptrons">Neural Network</h3>
 
 		<p>
 			Perceptrons are just the building block for Neural Networks. The power and innovation behind
@@ -318,9 +319,30 @@
 		<Mlp />
 
 		<p>
-			This may look complicated, but we already have all of the skills needed to build and interpret
-			a Neural Network like this. Continue with Interactive NN to learn about and experiment with
-			these different components!
+			The final layer gives the network's prediction. How can we tell whether changing the weights
+			made that prediction better?
+		</p>
+
+		<h3 id="loss-function" class="scroll-mt-5">Loss Function</h3>
+		<p>
+			A <strong>loss function</strong> compares a prediction with its target and gives the mistake
+			a numerical score. During training, we adjust the network's weights to reduce the average
+			loss across many examples.
+		</p>
+		<p>
+			Your network forecasts 23 °C, but the thermometer reads 20 °C. The forecast is three
+			degrees too warm. With <strong>squared error</strong>, that costs 3 × 3 = 9 °C².
+			Can you bring the loss down to zero? Click or tap the graph to set a forecast, or drag
+			the orange point left and right. You can also use the arrow keys.
+		</p>
+
+		<LossExplorer />
+
+		<p>
+			Try a forecast of 22 °C and turn on <strong>Compare both sides of the curve</strong>.
+			Which cooler forecast gets the same score? Now move twice as far from 20 °C and watch how
+			the loss changes. Each point scores one forecast. Average those scores over many forecasts
+			and you get the <strong>mean squared error (MSE)</strong>.
 		</p>
 	</article>
 </div>

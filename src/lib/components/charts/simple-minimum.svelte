@@ -39,8 +39,8 @@
 			{#snippet children({ data })}
 				<Tooltip.Header>Response</Tooltip.Header>
 				<Tooltip.List>
-					<Tooltip.Item label="f(x)" value={data.x} />
-					<Tooltip.Item label="f'(x)" value={data.y.toFixed(2)} />
+					<Tooltip.Item label="Weight (x)" value={data.x} />
+					<Tooltip.Item label="Loss (f(x))" value={data.y.toFixed(2)} />
 				</Tooltip.List>
 			{/snippet}
 		</Tooltip.Root>

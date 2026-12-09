@@ -4,19 +4,23 @@
 
 <div class="mt-4 flex justify-center">
 	<article class="prose lg:prose-xl">
-		<h2>Calculus</h2>
+		<h2>Underlying Math</h2>
 		<p>
-			Calculus is the study of continuous change. For example, it is the study of the change in a
-			curved line, such as the below example:
+			How does a neural network know which way to adjust its weights? During training, a
+			<strong>loss function</strong> measures how far the network's predictions are from the
+			target values. The goal is to adjust the weights to lower that loss.
+		</p>
+		<p>
+			<strong>Calculus</strong> helps us choose those adjustments. A derivative tells us how
+			quickly the loss changes as we adjust one weight. Backpropagation computes these
+			derivatives across the network's layers, and gradient descent uses them to update the weights.
+		</p>
+		<p>
+			Imagine the curve below shows the loss at different values of one weight. The slope
+			at your current position tells you which way to move toward a lower loss.
 		</p>
 
 		<SimpleMinimum />
-
-		Calculus, and areas of it like derivatives, are important to creating
-		<span class="text-blue-400">Neural Networks</span>
-		and enabling them to learn. To understand how a machine learning model can learn, we will first review
-		the motivation behind calculus and what a derivative is, before applying these ideas to
-		<span class="text-blue-400">Neural Networks</span>.
 
 		<h3>Section Content</h3>
 		<ul>

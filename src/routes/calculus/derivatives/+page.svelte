@@ -12,14 +12,20 @@
 		<section class="space-y-4">
 			<h1>Derivatives</h1>
 
+			<h2>Why Do We Need Derivatives?</h2>
 			<p>
-				Let us take a closer look at what happens when we add
-				1 more layer to the radius of our previous example.
+				A <strong>derivative</strong> tells us how quickly an output changes at a particular
+				input. When we train a neural network, we want to know how the loss responds to a
+				small change in one weight while the other weights stay fixed.
 			</p>
-
 			<p>
-				Previously, we broke a circle into rings and unrolled
-				those rings into rectangular shapes.
+				If the loss derivative is positive, a small decrease in that weight lowers the loss.
+				If the derivative is negative, a small increase lowers it. Gradient descent uses
+				these derivatives to decide which way to adjust the weights.
+			</p>
+			<p>
+				Let's build that intuition with the circle from Motivation. Here the radius is the input
+				and the area is the output. The chart shows how the area grows as we add rings.
 			</p>
 		</section>
 
@@ -37,32 +43,25 @@
 			</div>
 		</section>
 
-		<!-- DX -->
+		<!-- SMALL CHANGES -->
 		<section class="space-y-4">
 			<h2>Understanding Small Changes</h2>
 
 			<p>
-				We call the amount added to the radius
-				<Math latex={'dx'} />,
-				which means a small change in
-				<Math latex={'x'} />.
+				Each ring in the chart adds one unit to the radius, so the change in radius is
+				<Math latex={'\\Delta r = 1'} />. The area of the added ring is the change in area,
+				<Math latex={'\\Delta A'} />.
 			</p>
-
 			<div class="rounded-2xl border bg-slate-50 p-6">
 				<div class="flex justify-center text-2xl">
-					<Math latex={'dx = 1'} />
+					<Math latex={'\\frac{\\Delta A}{\\Delta r}'} />
 				</div>
 			</div>
 
 			<p>
-				Every time the number of layers increases by 1,
-				the radius also increases by
-				<Math latex={'dx = 1'} />.
-			</p>
-
-			<p>
-				In Calculus, derivatives help us understand how much
-				something changes when we slightly change the input.
+				This ratio gives the average rate of change over one step. If we keep the starting radius
+				fixed and make the added ring thinner and thinner, the ratio approaches the derivative
+				<Math latex={'\\frac{dA}{dr}'} />. It tells us how quickly the area is growing at that radius.
 			</p>
 		</section>
 

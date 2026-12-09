@@ -252,7 +252,7 @@
     <div>
       <h1 class="text-3xl font-sans font-bold tracking-tight flex items-center gap-3 animate-fade-in">
         <Zap class="w-8 h-8 text-[#F27D26]" />
-        Neural Vision
+        Perceptron
       </h1>
       <p class="text-xs case tracking-widest opacity-50 mt-1 ">
         Interactive ML Playground • Binary Classification (Svelte 5)

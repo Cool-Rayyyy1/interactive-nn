@@ -17,7 +17,8 @@
 			<h1>Motivation</h1>
 
 			<p>
-				To motivate the study of Calculus, let's first review circles.
+				Calculus helps us reason about small changes, such as how a change to one weight affects
+				the network's loss. We'll build that intuition by finding the area of a circle.
 			</p>
 
 			<div class="rounded-2xl border bg-slate-50 p-6">
@@ -209,6 +210,13 @@
 					is one of the central ideas behind Calculus.
 				</p>
 			</div>
+			<p>
+				The rings show how a circle gains area as it grows. How quickly does its area change
+				when we increase the radius a little? A <strong>derivative</strong> answers that kind of
+				question. In the next lesson, we'll use the same idea to see how changing one network
+				weight affects the loss.
+			</p>
+			<p><a href="/calculus/derivatives">Continue to Derivatives</a></p>
 		</section>
 	</article>
 </div>
