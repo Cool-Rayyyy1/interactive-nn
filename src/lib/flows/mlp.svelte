@@ -1,312 +1,125 @@
 <script lang="ts">
-	import { SvelteFlow, Background, BackgroundVariant, MarkerType } from '@xyflow/svelte';
-	import '@xyflow/svelte/dist/style.css';
-	import type { Edge } from '@xyflow/svelte';
+	import NetworkFigure from './network-figure.svelte';
 
-	import SimplePerceptronInput from './simple-perceptron-input.svelte';
-	import SimplePerceptronNeuron from './simple-perceptron-neuron-small.svelte';
-	import SimplePerceptronOutput from './simple-perceptron-output.svelte';
+	const layers = [
+		{ name: 'Inputs', kind: 'input', nodes: ['x₀', 'x₁', 'x₂', 'x₃', 'x₄'] },
+		{ name: 'Hidden layer 1', kind: 'hidden', nodes: ['h₁', 'h₂', 'h₃'] },
+		{ name: 'Hidden layer 2', kind: 'hidden', nodes: ['h₄', 'h₅', 'h₆'] },
+		{ name: 'Output', kind: 'output', nodes: ['ŷ'] }
+	];
+	let selected = $state(layers[0].nodes[0]);
+	const layerIndex = $derived(layers.findIndex(layer => layer.nodes.includes(selected)));
+	let board: HTMLDivElement;
+	let canvas: HTMLCanvasElement;
 
-	const nodeTypes = {
-		simplePerceptronInput: SimplePerceptronInput,
-		simplePerceptronNeuron: SimplePerceptronNeuron,
-		simplePerceptronOutput: SimplePerceptronOutput
-	};
+	function drawConnections(active: string) {
+		const ctx = canvas.getContext('2d');
+		if (!ctx) return;
 
-	let nodes = $state.raw([
-		{
-			id: 'x0',
-			type: 'simplePerceptronInput',
-			position: { x: 0, y: -15 },
-			data: { index: 0 }
-		},
-		{
-			id: 'x1',
-			type: 'simplePerceptronInput',
-			position: { x: 0, y: 35 },
-			data: { index: 1 }
-		},
-		{
-			id: 'x2',
-			type: 'simplePerceptronInput',
-			position: { x: 0, y: 85 },
-			data: { index: 2 }
-		},
-		{
-			id: 'x3',
-			type: 'simplePerceptronInput',
-			position: { x: 0, y: 135 },
-			data: { index: 3 }
-		},
-		{
-			id: 'x4',
-			type: 'simplePerceptronInput',
-			position: { x: 0, y: 185 },
-			data: { index: 4 }
-		},
-		{
-			id: 'n11',
-			type: 'simplePerceptronNeuron',
-			position: { x: 75, y: 15 },
-			data: { size: 15 }
-		},
-		{
-			id: 'n12',
-			type: 'simplePerceptronNeuron',
-			position: { x: 75, y: 85 },
-			data: { size: 15 }
-		},
-		{
-			id: 'n13',
-			type: 'simplePerceptronNeuron',
-			position: { x: 75, y: 155 },
-			data: { size: 15 }
-		},
-		{
-			id: 'n21',
-			type: 'simplePerceptronNeuron',
-			position: { x: 175, y: 15 },
-			data: { size: 15 }
-		},
-		{
-			id: 'n22',
-			type: 'simplePerceptronNeuron',
-			position: { x: 175, y: 85 },
-			data: { size: 15 }
-		},
-		{
-			id: 'n23',
-			type: 'simplePerceptronNeuron',
-			position: { x: 175, y: 155 },
-			data: { size: 15 }
-		},
-		{
-			id: 'output',
-			type: 'simplePerceptronOutput',
-			position: { x: 275, y: 87 },
-			data: { output: 'Output' }
-		}
-	]);
+		const bounds = board.getBoundingClientRect();
+		const ratio = window.devicePixelRatio || 1;
+		canvas.width = Math.round(bounds.width * ratio);
+		canvas.height = Math.round(bounds.height * ratio);
+		ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+		const vertical = getComputedStyle(board).flexDirection === 'column';
+		const buttons = Array.from(board.querySelectorAll('.nodes'), group =>
+			Array.from(group.querySelectorAll('button'), button => ({
+				label: button.value,
+				box: button.getBoundingClientRect()
+			}))
+		);
 
-	let edges: Edge[] = $state.raw([
-		{
-			id: 'x0-n11',
-			source: 'x0',
-			target: 'n11',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'x0-n12',
-			source: 'x0',
-			target: 'n12',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'x0-n13',
-			source: 'x0',
-			target: 'n13',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'x1-n11',
-			source: 'x1',
-			target: 'n11',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'x1-n12',
-			source: 'x1',
-			target: 'n12',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'x1-n13',
-			source: 'x1',
-			target: 'n13',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'x2-n11',
-			source: 'x2',
-			target: 'n11',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'x2-n12',
-			source: 'x2',
-			target: 'n12',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'x2-n13',
-			source: 'x2',
-			target: 'n13',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'x3-n11',
-			source: 'x3',
-			target: 'n11',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'x3-n12',
-			source: 'x3',
-			target: 'n12',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'x3-n13',
-			source: 'x3',
-			target: 'n13',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'x4-n11',
-			source: 'x4',
-			target: 'n11',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'x4-n12',
-			source: 'x4',
-			target: 'n12',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'x4-n13',
-			source: 'x4',
-			target: 'n13',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'n11-n2',
-			source: 'n11',
-			target: 'n21',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'n11-n22',
-			source: 'n11',
-			target: 'n22',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'n11-n23',
-			source: 'n11',
-			target: 'n23',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'n12-n2',
-			source: 'n12',
-			target: 'n21',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'n12-n22',
-			source: 'n12',
-			target: 'n22',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'n12-n23',
-			source: 'n12',
-			target: 'n23',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'n13-n2',
-			source: 'n13',
-			target: 'n21',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'n13-n22',
-			source: 'n13',
-			target: 'n22',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: 'n13-n23',
-			source: 'n13',
-			target: 'n23',
-			targetHandle: '1',
-			type: 'straight'
-		},
-		{
-			id: '2-4',
-			source: '2',
-			target: '4',
-			targetHandle: '1',
-			type: 'straight',
-			label: 'W1'
-		},
-		{
-			id: '3-4',
-			source: '3',
-			target: '4',
-			targetHandle: '1',
-			type: 'straight',
-			label: 'W2'
-		},
-		{
-			id: 'n21-output',
-			source: 'n21',
-			target: 'output',
-			type: 'straight'
-		},
-		{
-			id: 'n22-output',
-			source: 'n22',
-			target: 'output',
-			type: 'straight',
-			markerEnd: {
-				type: MarkerType.ArrowClosed
+		// Draw the selected node's connections last so they stay legible at crossings.
+		for (const highlighted of [false, true]) {
+			ctx.strokeStyle = highlighted ? '#0f766e' : '#b8c9d0';
+			ctx.lineWidth = highlighted ? 2.25 : 1;
+			ctx.beginPath();
+			for (let i = 0; i < buttons.length - 1; i++) {
+				for (const from of buttons[i]) {
+					for (const to of buttons[i + 1]) {
+						if ((from.label === active || to.label === active) !== highlighted) continue;
+						const a = from.box, b = to.box;
+						if (vertical) {
+							const x1 = a.left + a.width / 2 - bounds.left, y1 = a.bottom - bounds.top;
+							const x2 = b.left + b.width / 2 - bounds.left, y2 = b.top - bounds.top;
+							const mid = (y1 + y2) / 2;
+							ctx.moveTo(x1, y1);
+							ctx.bezierCurveTo(x1, mid, x2, mid, x2, y2);
+						} else {
+							const x1 = a.right - bounds.left, y1 = a.top + a.height / 2 - bounds.top;
+							const x2 = b.left - bounds.left, y2 = b.top + b.height / 2 - bounds.top;
+							const mid = (x1 + x2) / 2;
+							ctx.moveTo(x1, y1);
+							ctx.bezierCurveTo(mid, y1, mid, y2, x2, y2);
+						}
+					}
+				}
 			}
-		},
-		{
-			id: 'n23-output',
-			source: 'n23',
-			target: 'output',
-			type: 'straight'
+			ctx.stroke();
 		}
-	]);
+	}
+
+	$effect(() => {
+		const active = selected;
+		const observer = new ResizeObserver(() => drawConnections(active));
+		observer.observe(board);
+		drawConnections(active);
+		return () => observer.disconnect();
+	});
 </script>
 
-<div style:width="max-w" style:height="500px" class="border-2 border-blue-400">
-	<SvelteFlow
-		bind:nodes
-		bind:edges
-		{nodeTypes}
-		fitView
-		nodesDraggable={false}
-		nodesConnectable={false}
-		inert
-	>
-		<Background variant={BackgroundVariant.Cross} />
-	</SvelteFlow>
-</div>
+<NetworkFigure id="network-diagram" title="Inside a multilayer neural network"
+	instruction="Select a node to trace its connections. Each line carries a value to the next layer.">
+	<div class="board" bind:this={board}>
+		<canvas bind:this={canvas} aria-hidden="true"></canvas>
+		{#each layers as layer}
+			<div class="layer" role="group" aria-label={layer.name}>
+				<span class="layer-name" aria-hidden="true">{layer.name}</span>
+				<div class="nodes">
+					{#each layer.nodes as node}
+						<button type="button" class={layer.kind} value={node}
+							aria-label={layer.name + ', ' + node}
+							aria-pressed={selected === node} onclick={() => (selected = node)}>{node}</button>
+					{/each}
+				</div>
+			</div>
+		{/each}
+	</div>
+	{#snippet reading()}
+		{#if layerIndex === 0}
+			Input <b>{selected}</b> sends its value to all three neurons in the first hidden layer. Each connection has its own weight.
+		{:else if layerIndex === 1}
+			Neuron <b>{selected}</b> combines the five inputs and applies its activation function. The three neurons in the next layer receive its output.
+		{:else if layerIndex === 2}
+			Neuron <b>{selected}</b> combines the three outputs from the first hidden layer and applies its activation function. Its output feeds the final neuron.
+		{:else}
+			The output neuron combines the values from <b>h₄, h₅, and h₆</b> to produce the network’s prediction, <b>ŷ</b>.
+		{/if}
+	{/snippet}
+</NetworkFigure>
+
+<style>
+	.board { position: relative; display: flex; padding: 1.1rem 1rem 1.25rem; }
+	canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+	.layer { position: relative; display: grid; flex: 1; justify-items: center; gap: .7rem; }
+	.layer-name { color: #415e6c; font: 650 .8rem/1.25 var(--font-sans); }
+	.nodes { display: flex; flex-direction: column; align-items: center; justify-content: space-around; height: 13.5rem; }
+	button {
+		display: grid; place-items: center; width: 3.75rem; height: 2.1rem;
+		border: 1px solid; border-radius: .65rem;
+		font: 650 1.1rem/1 var(--font-sans); cursor: pointer;
+	}
+	.input { color: #143f71; background: #dceafe; border-color: #a6bfd9; }
+	.hidden { color: #0c514b; background: #eaf7f2; border-color: #6fac9e; }
+	.output { color: #a8e8cf; background: #173849; border-color: #173849; }
+	button:hover { border-color: #245563; }
+	button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px #0f766e; }
+	button:focus-visible { outline: 2px solid #245b91; outline-offset: 3px; }
+
+	@container (max-width: 530px) {
+		.board { flex-direction: column; gap: 2.75rem; padding: 1.2rem .7rem; }
+		.layer { grid-template-columns: 3.6rem minmax(0, 1fr); justify-items: stretch; align-items: center; gap: .25rem; }
+		.nodes { height: auto; flex-direction: row; }
+		button { width: min(2.5rem, 18%); height: 2.2rem; }
+	}
+</style>

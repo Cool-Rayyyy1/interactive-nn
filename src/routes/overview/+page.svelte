@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { interactiveVisualization } from '$lib/course-navigation';
   import type { Act, ONeuron, Layer2Neuron } from '$lib/types';
   import ThreeDPlot from "$lib/components/overview/ThreeDPlot.svelte";
   import NetworkDiagram from "$lib/components/overview/NetworkDiagram.svelte";
@@ -178,6 +179,10 @@
     bias2
   ));
 </script>
+
+<svelte:head>
+  <title>{interactiveVisualization.network.title} | Interactive NN</title>
+</svelte:head>
 
 <div class="min-h-screen text-[#141414] flex flex-col select-none antialiased p-4 md:p-6 overflow-x-hidden">
 

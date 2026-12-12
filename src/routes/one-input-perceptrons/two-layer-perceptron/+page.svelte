@@ -511,6 +511,7 @@
     }];
 
     const layout: any = {
+      font: { family: getComputedStyle(el).fontFamily },
       margin: { l: 0, r: 0, t: 8, b: 0 },
       scene: {
         xaxis: { title: { text: 'x₁' } },

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { interactiveVisualization } from '$lib/course-navigation';
   import { onMount } from 'svelte';
   import { 
     Play, 
@@ -177,17 +178,17 @@
 
 <div class="min-h-screen bg-[#E4E3E0] text-[#141414] font-sans selection:bg-[#141414] selection:text-[#E4E3E0]">
   <!-- Header -->
-  <header class="border-b border-[#141414] p-6 flex justify-between items-center">
-    <div>
-      <h1 class="text-3xl font-serif italic tracking-tight flex items-center gap-3">
-        <Zap class="w-8 h-8 text-[#F27D26]" />
-         ML Playground
+  <header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-[#141414] p-4 sm:p-6">
+    <div class="min-w-0 flex-[1_1_19rem]">
+      <h1 class="flex items-center gap-3 text-2xl font-bold tracking-tight sm:text-3xl">
+        <Zap class="size-8 shrink-0 text-[#F27D26]" aria-hidden="true" />
+        <span>{interactiveVisualization.training.title}</span>
       </h1>
-      <p class="text-xs uppercase tracking-widest opacity-50 mt-1 font-mono">
-        Interactive ML Playground • Binary Classification
+      <p class="mt-1 text-sm leading-snug text-[#49535a]">
+        Binary Classification
       </p>
     </div>
-    <div class="flex gap-4">
+    <div class="flex flex-wrap items-center gap-3">
       <button 
         onclick={reset}
         class="p-3 border border-[#141414] hover:bg-[#141414] hover:text-[#E4E3E0] transition-colors"

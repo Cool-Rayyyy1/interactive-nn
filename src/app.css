@@ -133,6 +133,12 @@
   }
 }
 
+@layer utilities {
+  [data-slot="sidebar-inset"] :is(.font-serif, .font-mono):not(code, pre, kbd, samp) {
+    font-family: var(--font-sans);
+  }
+}
+
 @layer components {
   .tech-card {
     @apply bg-white border border-slate-300 rounded-none shadow-none overflow-hidden;

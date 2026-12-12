@@ -1,222 +1,145 @@
 <script lang="ts">
-	import CalculusBars from '$lib/components/charts/calculus-bars.svelte';
-	import CalculusCircle from '$lib/components/charts/calculus-circle.svelte';
-	import CalculusComposed from '$lib/components/charts/calculus-composed.svelte';
-	import TriangleAreaChart from '$lib/components/charts/triangle-area-chart.svelte';
-	import { PI } from '$lib/math/constants';
-	import { Math } from 'svelte-math';
+	import '$lib/underlying-math.css';
+	import { Axis, Chart, Spline, Svg } from 'layerchart';
 
-	let layers: number = $state(10);
-	let value: number = $state(1);
+	const input = 2;
+	const target = 6;
+	const minWeight = 1;
+	const maxWeight = 5;
+	let weight = $state(2);
+
+	function lossFor(predicted: number) {
+		return (predicted - target) ** 2 / 2;
+	}
+
+	const prediction = $derived(weight * input);
+	const loss = $derived(lossFor(prediction));
+	const curve = Array.from({ length: 81 }, (_, i) => {
+		const w = minWeight + (maxWeight - minWeight) * i / 80;
+		return { w, loss: lossFor(w * input) };
+	});
 </script>
 
-<div class="flex justify-center">
-	<article class="prose lg:prose-xl max-w-4xl space-y-10">
-		<!-- INTRO -->
-		<section class="space-y-4">
-			<h1>Motivation</h1>
+<svelte:head>
+	<title>Motivation | Interactive NN</title>
+</svelte:head>
 
-			<p>
-				Calculus helps us reason about small changes, such as how a change to one weight affects
-				the network's loss. We'll build that intuition by finding the area of a circle.
-			</p>
+<article class="math-lesson">
+	<header>
+		<h1>Motivation</h1>
+		<p class="lesson-lead">A neuron predicts 4 when the correct answer is 6. How should its weight change so the next prediction is closer?</p>
+	</header>
 
-			<div class="rounded-2xl border bg-slate-50 p-6">
-				<p>
-					We know the area of a circle is
-					<Math latex={'\\pi r^2'} />.
-				</p>
+	<section>
+		<h2>What changes when a weight moves?</h2>
+		<p>Give a neuron one input, <strong>x = 2</strong>, and a target, <strong>y = 6</strong>. Keep both fixed. With zero bias and a linear output, the neuron makes its prediction by multiplying the input by its weight. A weight of 2 gives <strong>ŷ = 2 × 2 = 4</strong>.</p>
+		<p>To score this prediction, take half the squared difference from the target. The <strong>loss</strong> is <span class="math-expression">L = ½(ŷ − 6)²</span>. A miss of 2 gives a loss of 2, and hitting the target gives a loss of zero.</p>
 
-				<p class="mb-0">
-					But where does this formula come from?
-				</p>
-			</div>
+		<figure class="lesson-figure" id="motivation-weight-figure">
+			<figcaption>
+				<strong>One weight, one loss curve</strong>
+				<span>Move the weight from 2 to 4. Follow the point as the prediction passes the target.</span>
+			</figcaption>
 
-			<p>
-				To solve difficult problems, we often break them into many
-				smaller and simpler pieces.
-			</p>
-
-			<div>
-				Consider a circle with radius
-				<Math latex={`r = ${layers}`} />.
-			</div>
-
-			<div class="rounded-xl border bg-slate-50 p-4">
-				<div class="flex justify-center text-lg">
-					<Math
-						latex={`A = \\pi r^2 = \\pi(${layers})^2 = ${(layers ** 2 * PI).toFixed(2)}`}
-					/>
-				</div>
-			</div>
-		</section>
-
-		<!-- CIRCLE -->
-		<section class="space-y-4">
-			<div class="m-2 flex justify-center">
-				<CalculusCircle layers={1} value={layers} />
-			</div>
-
-			<p>
-				It is difficult to directly understand the area of a circle.
-			</p>
-
-			<p>
-				Instead, let's break the circle into many thin rings.
-			</p>
-		</section>
-
-		<!-- RINGS -->
-		<section class="space-y-4">
-			<h2>Breaking the Circle into Rings</h2>
-
-			<div class="m-2 flex justify-center">
-				<CalculusCircle layers={10} value={1} />
-			</div>
-
-			<p>
-				Each ring represents a small part of the circle.
-			</p>
-
-			<p>
-				Now imagine unrolling each ring into a rectangle.
-			</p>
-		</section>
-
-		<!-- BARS -->
-		<section class="space-y-4">
-			<h2>Turning Rings into Rectangles</h2>
-
-			<div class="rounded-xl border bg-slate-50 p-4">
-				<p>
-					The <span class="text-green-500 font-medium">green</span>
-					bars represent the area of each ring.
-				</p>
-
-				<p class="mb-0">
-					The <span class="text-blue-500 font-medium">blue</span>
-					shape represents the total area built from all the rings together.
-				</p>
-			</div>
-
-			<div class="m-2">
-				<CalculusBars layers={10} value={1} />
-			</div>
-
-			<p>
-				Notice that the bars begin to resemble a triangle.
-			</p>
-
-			<div class="flex items-center gap-3 rounded-xl border bg-slate-50 p-4 w-fit">
-				<label for="layers" class="font-medium">
-					Number of Rings
-				</label>
-
-				<input
-					id="layers"
-					bind:value={layers}
-					type="number"
-					class="w-20 rounded border border-slate-300 px-2 py-1"
-					min={1}
-					max={50}
-				/>
-			</div>
-
-			<p>
-				As the number of rings increases, the shape looks more and more
-				like a smooth triangle.
-			</p>
-		</section>
-
-		<!-- COMPOSED -->
-		<section class="space-y-4">
-			<h2>Forming a Triangle</h2>
-
-			<div class="m-2">
-				<CalculusComposed {layers} {value} />
-			</div>
-
-			<p>
-				The base of this triangle is the radius
-				<Math latex={'r'} />,
-				and the height is the circumference
-				<Math latex={'2\\pi r'} />.
-			</p>
-
-			<div class="rounded-xl border bg-slate-50 p-6">
-				<p>
-					The area of a triangle is:
-				</p>
-
-				<div class="flex justify-center text-xl">
-					<Math latex={'\\frac{1}{2} \\times base \\times height'} />
-				</div>
-			</div>
-		</section>
-
-		<!-- EXAMPLE -->
-		<section class="space-y-4">
-			<h2>Example Calculation</h2>
-
-			<div class="rounded-2xl border bg-slate-50 p-6 space-y-4">
-				<p>
-					In this example:
-				</p>
-
-				<ul>
-					<li>
-						Radius:
-						<Math latex={`r = 10`} />
-					</li>
-
-					<li>
-						Circumference:
-						<Math latex={`2\\pi r = 2\\pi(10) = 62.83`} />
-					</li>
-				</ul>
-
-				<p>
-					Using the triangle area formula:
-				</p>
-
-				<div class="flex justify-center text-xl">
-					<Math
-						latex={`\\frac{1}{2} \\times 10 \\times 62.83 = 314.16`}
-					/>
+			<div class="figure-paper experiment">
+				<div class="plot">
+					<div class="axis-title">Loss <i>L</i></div>
+					<div class="chart-area" aria-hidden="true">
+						<Chart data={curve} x="w" y="loss" xDomain={[minWeight, maxWeight]} yDomain={[0, 8]}
+							padding={{ left: 26, right: 13, top: 12, bottom: 25 }}>
+							{#snippet children({ context })}
+								<Svg>
+									<Axis placement="left" ticks={[0, 2, 4, 6, 8]} grid tickMarks={false} />
+									<Axis placement="bottom" ticks={[1, 2, 3, 4, 5]} rule tickMarks={false} />
+									<Spline class="stroke-teal-700 stroke-[3]" />
+									<line x1={context.xScale(weight)} x2={context.xScale(weight)}
+										y1={context.yScale(0)} y2={context.yScale(loss)} stroke="#245b91" stroke-dasharray="4 4" />
+									<circle cx={context.xScale(weight)} cy={context.yScale(loss)} r="6"
+										fill="#245b91" stroke="#fff" stroke-width="2" />
+								</Svg>
+							{/snippet}
+						</Chart>
+					</div>
+					<div class="axis-title x-axis">Weight <i>w</i></div>
 				</div>
 
-				<p class="mb-0">
-					This matches the area of the circle.
-				</p>
+				<div class="controls">
+					<div class="weight-label">
+						<label for="motivation-weight">Weight <i>w</i></label>
+						<strong>{weight}</strong>
+					</div>
+					<input id="motivation-weight" type="range" min={minWeight} max={maxWeight} step="0.25"
+						bind:value={weight} aria-valuetext={'Weight ' + weight + ', prediction ' + prediction + ', loss ' + loss} />
+					<div class="limits" aria-hidden="true"><span>{minWeight}</span><span>{maxWeight}</span></div>
+
+					<dl class="readings">
+						<div><dt>Prediction <i>ŷ</i></dt><dd>{prediction}</dd></div>
+						<div><dt>Target <i>y</i></dt><dd>{target}</dd></div>
+						<div class="loss"><dt>Loss <i>L</i></dt><dd>{loss}</dd></div>
+					</dl>
+				</div>
 			</div>
-
-			<div class="m-2">
-				<TriangleAreaChart />
-			</div>
-		</section>
-
-		<!-- CONCLUSION -->
-		<section class="space-y-4">
-			<h2>Conclusion</h2>
-
-			<div class="rounded-2xl border bg-slate-50 p-6">
-				<p>
-					By breaking a circle into many smaller pieces,
-					we transformed a difficult problem into a simpler one.
-				</p>
-
-				<p class="mb-0">
-					This idea of breaking complex problems into tiny parts
-					is one of the central ideas behind Calculus.
-				</p>
-			</div>
-			<p>
-				The rings show how a circle gains area as it grows. How quickly does its area change
-				when we increase the radius a little? A <strong>derivative</strong> answers that kind of
-				question. In the next lesson, we'll use the same idea to see how changing one network
-				weight affects the loss.
+			<p class="interpretation">
+				{#if prediction < target}
+					The prediction is <strong>{target - prediction} below</strong> the target. Increasing the weight toward 3 brings the prediction closer and lowers the loss.
+				{:else if prediction > target}
+					The prediction is <strong>{prediction - target} above</strong> the target. Decreasing the weight toward 3 brings the prediction closer and lowers the loss.
+				{:else}
+					The prediction <strong>matches the target</strong>. Moving the weight in either direction makes the loss rise.
+				{/if}
 			</p>
-			<p><a href="/calculus/derivatives">Continue to Derivatives</a></p>
-		</section>
-	</article>
-</div>
+		</figure>
+	</section>
+
+	<section>
+		<h2>Which way should the weight move?</h2>
+		<p>At <strong>w = 2</strong>, the prediction is 4. At <strong>w = 4</strong>, it is 8. Both predictions miss by two and get the same loss. The curve slopes downhill to the right at the first weight and to the left at the second.</p>
+		<p>Its steepness matters, too. Moving the weight from 2 to 2.25 drops the loss from 2 to 1.125. The same quarter-step from 2.75 to 3 drops it by only 0.125. Near the bottom, the same change in weight has a smaller effect on the loss.</p>
+		<p>A larger network has many weights, each with its own effect on the loss. Calculus tells us the direction and steepness for each weight while the others stay fixed. A training algorithm uses this information to choose its next update.</p>
+		<p><a href="/calculus/derivatives">Measure a small change in the input →</a></p>
+	</section>
+</article>
+
+<style>
+	.lesson-figure { container-type: inline-size; }
+	.math-expression { white-space: nowrap; }
+	.experiment { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(12rem, 1fr); }
+	.plot { min-width: 0; padding: 1.1rem 1.25rem .9rem; }
+	.axis-title, .limits { font-size: .8rem; line-height: 1.4; color: #405d69; }
+	.axis-title { font-weight: 650; }
+	.x-axis { text-align: center; }
+	.chart-area { position: relative; height: 12rem; }
+	.controls { align-self: stretch; padding: 1.4rem 1.35rem; border-left: 1px solid #cfdfe0; background: #edf6f3; }
+	.weight-label, .limits, .readings > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+	.weight-label { font-weight: 650; color: #183f41; }
+	.weight-label strong, .readings dd { font-variant-numeric: tabular-nums; }
+	.weight-label strong { color: #245b91; }
+	#motivation-weight {
+		display: block; height: 1.8rem; margin: .35rem 0 0; border: 0;
+		background: linear-gradient(#88aaa3, #88aaa3) center / 100% 4px no-repeat;
+	}
+	#motivation-weight:focus-visible { outline: 2px solid #245b91; outline-offset: 2px; }
+	#motivation-weight::-webkit-slider-thumb {
+		width: 1.125rem; height: 1.125rem; border: 2px solid #fff; border-radius: 50%;
+		background: #245b91; box-shadow: 0 0 0 1px #245b91;
+	}
+	#motivation-weight::-moz-range-thumb {
+		width: .9rem; height: .9rem; border: 2px solid #fff; border-radius: 50%;
+		background: #245b91; box-shadow: 0 0 0 1px #245b91;
+	}
+	.readings { margin: 1.1rem 0 0; }
+	.readings > div { padding: .14rem 0; font-size: .9rem; color: #334f59; }
+	.readings dd { margin: 0; color: #193743; font-weight: 650; }
+	.readings .loss { margin-top: .45rem; padding-top: .45rem; border-top: 1px solid #b7cfc8; font-weight: 650; }
+	.loss dd { color: #075b50; }
+	.lesson-figure .interpretation { max-width: none; margin: 0; padding: .85rem 1.25rem; border-top: 1px solid #d4e2e4; font-size: .92rem; }
+	@container (max-width: 570px) {
+		.experiment { grid-template-columns: 1fr; }
+		.controls { border-left: 0; border-top: 1px solid #cfdfe0; padding: .9rem 1.15rem; }
+		.readings { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; margin-top: .75rem; }
+		.readings > div { display: grid; gap: .1rem; }
+		.readings .loss { margin: 0; padding-top: .14rem; border: 0; }
+		.plot { padding: .85rem .8rem .6rem; }
+		.chart-area { height: 9.75rem; }
+	}
+</style>

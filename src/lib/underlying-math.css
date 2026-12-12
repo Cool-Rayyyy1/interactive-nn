@@ -1,0 +1,84 @@
+.math-lesson {
+  box-sizing: border-box;
+  width: min(100%, 55rem);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(.6rem, 2.7vw, 2rem) 4rem;
+  color: #182f3f;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.math-lesson h1,
+.math-lesson h2 {
+  color: #172e3d;
+  text-wrap: balance;
+}
+.math-lesson h1 {
+  margin: 0 0 .45em;
+  font-family: inherit;
+  font-size: clamp(2.15rem, 1.7rem + 2vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.045em;
+}
+.math-lesson h2 {
+  margin: 1.7em 0 .45em;
+  font-size: clamp(1.35rem, 1.18rem + .75vw, 1.7rem);
+  font-weight: 680;
+  line-height: 1.25;
+  letter-spacing: -.025em;
+}
+.math-lesson :where(p) {
+  margin: .65em 0;
+  max-width: 70ch;
+  color: #374d5b;
+  text-wrap: pretty;
+}
+.math-lesson .lesson-lead {
+  margin-block: 0 1.15rem;
+  max-width: 63ch;
+  color: #2b4555;
+  font-size: clamp(1.12rem, 1rem + .5vw, 1.32rem);
+  line-height: 1.5;
+}
+.math-lesson :where(a) {
+  color: #0b655e;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  text-decoration-color: #82aaa5;
+}
+.math-lesson :where(a, button, input, summary):focus-visible {
+  outline: 3px solid #23689b;
+  outline-offset: 3px;
+}
+.math-lesson .lesson-figure {
+  margin: 1.4rem 0;
+  border: 1px solid #cbdade;
+  border-radius: 1rem;
+  background: white;
+  color: #193748;
+}
+.math-lesson .lesson-figure > figcaption {
+  display: grid;
+  gap: .22rem;
+  padding: .95rem clamp(.9rem, 3vw, 1.35rem);
+  border-bottom: 1px solid #d7e2e6;
+}
+.math-lesson .lesson-figure > figcaption strong {
+  font-size: 1.13rem;
+  font-weight: 680;
+  line-height: 1.35;
+  letter-spacing: -.02em;
+}
+.math-lesson .lesson-figure > figcaption span {
+  color: #4b6170;
+  font-size: .92rem;
+  line-height: 1.5;
+}
+.math-lesson .figure-paper {
+  background: radial-gradient(circle, #d4e2e5 .8px, transparent 1px) 0 0 / 14px 14px, #f6fafb;
+}
+@media (max-width: 520px) {
+  .math-lesson { font-size: 1rem; }
+}

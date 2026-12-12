@@ -25,7 +25,7 @@
 			<h2>Two Dimension Perceptron with One Layer</h2>
 			<p>This example is a Perceptron with one layer and two input dimensions.</p>
 			<p>
-				It uses a <a href="/activation-functions#step">Step</a> function by default. Experiment with
+				Its default <a href="/getting-started#activation-function">activation function</a> is a signed step, with outputs −1, 0, and 1. Experiment with
 				the values!
 			</p>
 		</article>

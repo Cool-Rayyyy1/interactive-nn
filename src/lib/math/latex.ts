@@ -46,7 +46,7 @@ f^{\\prime}(x)=
 \\end{cases}
 `;
 const dx_sigmoid: string = `
-f^{\\prime}(x) = \\frac{1}{1 + e^{-x}} \\times \\left( 1 - \\frac{1}{1 + e^{-x}}) \\right)
+f^{\\prime}(x) = \\frac{1}{1 + e^{-x}} \\times \\left( 1 - \\frac{1}{1 + e^{-x}} \\right)
 `;
 
 const dx_tanh: string = `

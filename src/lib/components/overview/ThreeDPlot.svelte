@@ -249,6 +249,7 @@ let {
     });
 
     // 5. Draw labels
+    ctx.font = `10px ${getComputedStyle(canvas).fontFamily}`;
     const drawLabel3D = (text: string, x: number, y: number, z: number, color: string) => {
       const cosY = Math.cos(yaw);
       const sinY = Math.sin(yaw);

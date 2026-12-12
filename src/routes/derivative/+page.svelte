@@ -52,7 +52,7 @@
   let yAtXh = $derived(evaluateFunction(expression, currentX + h));
   let secantSlope = $derived((yAtXh - yAtX) / h);
 
-  let fPrimeX = $derived(evaluateFunction(getDerivativeExpr(expression), currentX));
+  let fPrimeX = $derived(evaluateFunction(derivativeExpr, currentX));
 
   let currentLoss = $derived(yAtX);
   let lossGradient = $derived(fPrimeX);
@@ -163,15 +163,15 @@
   });
 </script>
 
-<div class="flex flex-col h-screen   text-brut-ink border-2 border-black/30 select-none overflow-hidden">
+<div class="flex min-w-0 flex-col border-2 border-black/30 text-brut-ink xl:h-screen xl:overflow-hidden">
   <!-- Top Header -->
-  <header class="h-14 bg-white border-b-2 border-black/30 flex items-center justify-between px-6 z-10 shrink-0 select-none">
+  <header class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-black/30 bg-white px-4 py-3 sm:px-6">
     <div class="flex items-center gap-3">
       <div>
         <h1 class="text-lg rif font-black text-brut-ink leading-none">
-          Gradient Descent <span class="rif italic font-normal text-brut-orange">lab</span>
+          Derivative Playground
         </h1>
-        <p class="text-[9px] text-[#141414]/60 no case tracking-widest mt-0.5">Optimization Sandbox</p>
+        <p class="text-[9px] text-[#141414]/60 no case tracking-widest mt-0.5">Gradient descent with one adjustable parameter</p>
       </div>
     </div>
     <div class="flex items-center gap-4">
@@ -201,9 +201,9 @@
     </div>
   </header>
 
-  <div class="flex flex-1 overflow-hidden bg-white  ">
+  <div class="flex flex-1 flex-col bg-white xl:flex-row xl:overflow-hidden">
     <!-- Sidebar Controls -->
-    <aside class="w-80 p-5 flex flex-col gap-5 overflow-y-auto shrink-0  ">
+    <aside class="flex w-full shrink-0 flex-col gap-5 p-4 xl:w-80 xl:overflow-y-auto xl:p-5">
       
       <section class="bg-[#f5f5f5] border-2 border-black/30 p-4 -[3px_3px_0px_#141414] flex flex-col gap-3 rounded-2xl">
         <label class="text-[9px] no font-black text-brut-ink case tracking-wider">1. Model Configuration</label>
@@ -301,11 +301,12 @@
 
         <div class="p-2.5 /30 border border-dashed border-black/30/20 mt-1 rounded-2xl">
           <div class="flex justify-between text-[9px] no font-black case mb-1 ">
-            <span>Value of θ</span>
+            <label for="loss-parameter" class="text-sm">Input parameter θ</label>
             <span class="text-brut-orange italic font-bold">{isNaN(currentX) ? '—' : currentX.toFixed(2)}</span>
           </div>
           <input 
             type="range" 
+            id="loss-parameter" aria-describedby="parameter-reading"
             min={xRange[0]} 
             max={xRange[1]} 
             step="0.01" 
@@ -313,6 +314,17 @@
             oninput={resetOptimization}
             class="w-full cursor-col-resize"
           />
+          <p id="parameter-reading" class="mt-2 text-sm leading-snug">
+            Move θ to choose where to measure the slope. At θ = {currentX.toFixed(2)},
+            the loss is {currentLoss.toFixed(3)} and its derivative is {lossGradient.toFixed(3)}.
+            {#if lossGradient < 0}
+              A small increase in θ lowers the loss here.
+            {:else if lossGradient > 0}
+              A small decrease in θ lowers the loss here.
+            {:else}
+              The tangent is horizontal here.
+            {/if}
+          </p>
         </div>
       </section>
 
@@ -325,7 +337,7 @@
             </div>
             <div>
               <div class="font-bold text-[#141414]">Parameter (θ)</div>
-              <div class="text-[8px] text-[#141414]/65 leading-tight">Variable optimized directly.</div>
+              <div class="text-[8px] text-[#141414]/65 leading-tight">The adjustable input to this loss function.</div>
             </div>
           </div>
           <div class="flex items-center gap-2 pb-1.5 border-b border-black/30/10">
@@ -334,7 +346,7 @@
             </div>
             <div>
               <div class="font-bold text-[#141414]">Loss Function (L)</div>
-              <div class="text-[8px] text-[#141414]/65 leading-tight"> objective function L(θ).</div>
+              <div class="text-[8px] text-[#141414]/65 leading-tight">The loss value at the chosen θ.</div>
             </div>
           </div>
           <div class="flex items-center gap-2 pb-1.5 border-b border-black/30/10">
@@ -370,7 +382,7 @@
             </div>
             <div>
               <div class="font-bold text-[#141414]">dL/dθ</div>
-              <div class="text-[8px] text-[#141414]/65 leading-tight">Rate of change of loss with respect to θ (slope).</div>
+              <div class="text-[8px] text-[#141414]/65 leading-tight">Local change in loss per unit increase in θ.</div>
             </div>
           </div>
         </div>
@@ -459,7 +471,7 @@
         <div class="bg-[#f5f5f5] border-2 border-black/30 p-4 -[4px_4px_0px_#141414] flex flex-col justify-between overflow-hidden rounded-2xl">
           <div class="flex items-center gap-2 mb-2 pb-1.5 border-b border-dashed border-black/30/15">
             <RefreshCw class="w-3 h-3 text-brut-ink" />
-            <h4 class="text-[9px] font-black case tracking-wider">Gradient (Slope)</h4>
+            <h4 class="text-[9px] font-black case tracking-wider">Derivative at the selected input</h4>
           </div>
           <div class="space-y-2 text-center">
             <div class="text-xs text-brut-ink font-bold scale-105">

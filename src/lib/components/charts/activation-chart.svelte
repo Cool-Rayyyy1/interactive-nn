@@ -4,7 +4,13 @@
 	import type { SeriesData } from '$lib/types';
 	import { Axis, Chart, Layer, Highlight, Spline, Tooltip, Grid, Rule, Frame } from 'layerchart';
 
-	let { data, showDx, keys }: { data: SeriesData[]; showDx: boolean; keys: string[] } = $props();
+	let { data, showDx, keys, stepAtZero = false, slopeUndefinedAtZero = false }: {
+		data: SeriesData[];
+		showDx: boolean;
+		keys: string[];
+		stepAtZero?: boolean;
+		slopeUndefinedAtZero?: boolean;
+	} = $props();
 
 	const chartConfig = {
 		desktop: {
@@ -27,45 +33,52 @@ Generates a 2d plot for the provided range and activation function
 <ActivationChart {data} />
   ```
 -->
-<Card.Root>
+<Card.Root class="gap-0">
+	<div class="curve-key">
+		<span><i class="output-line"></i> Output f(x)</span>
+		{#if showDx}<span><i class="slope-line"></i> Local slope f′(x)</span>{/if}
+	</div>
 	<ShadChart.Container config={chartConfig} class="min-h-[300px] w-full p-5">
 		<Chart
 			{data}
 			x="input"
 			y={keys}
 			yNice
-			padding={{ left: 16, bottom: 24 }}
+			padding={{ left: 32, bottom: 24 }}
 			tooltip={{ mode: 'bisect-x' }}
 		>
 			{#snippet children({ context })}
 				<Layer type="svg">
 					<Frame class="fill-slate-50" />
 					<Axis placement="left" format="none" rule />
-					<Axis placement="bottom" format="none" rule />
+					<Axis placement="bottom" rule />
 
-					<Spline y="activation" class="stroke-green-500" motion="tween" />
+					<Spline y="activation" defined={(point) => !stepAtZero || point.input !== 0} class="stroke-green-700 stroke-2" motion="tween" />
+					{#if stepAtZero}
+						<circle cx={context.xScale(0)} cy={context.yScale(0)} r="3" fill="#17813f" />
+					{/if}
 					{#if showDx}
-						<Spline y="derivative" class="stroke-blue-500" motion="tween" />
+						<Spline y="derivative" defined={(point) => !slopeUndefinedAtZero || point.input !== 0} class="stroke-blue-600 stroke-2" motion="tween" />
 					{/if}
 					<Grid x y />
 					<Rule x y />
-					<Highlight points lines />
+					<Highlight lines />
 				</Layer>
 
 				<Tooltip.Root>
 					{#snippet children({ data })}
-						<Tooltip.Header>Response</Tooltip.Header>
+						<Tooltip.Header>Input x = {data.input}</Tooltip.Header>
 						<Tooltip.List>
 							<Tooltip.Item
-								label="f(x)"
+								label="Output f(x)"
 								value={data.activation}
-								color="oklch(72.3% 0.219 149.579)"
+								color="#15803d"
 							/>
 							{#if showDx}
 								<Tooltip.Item
-									label="f'(x)"
-									value={data.derivative}
-									color="oklch(62.3% 0.214 259.815)"
+									label="Slope f′(x)"
+									value={slopeUndefinedAtZero && data.input === 0 ? 'undefined' : data.derivative}
+									color="#2563eb"
 								/>
 							{/if}
 						</Tooltip.List>
@@ -85,4 +98,15 @@ Generates a 2d plot for the provided range and activation function
 			{/snippet}
 		</Chart>
 	</ShadChart.Container>
+	<div class="input-axis">Activation input x</div>
 </Card.Root>
+
+<style>
+	.curve-key { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.2rem; padding-inline: .65rem; }
+	.curve-key span, .input-axis { color: #314b5a; font: 600 .85rem/1.4 var(--font-sans); }
+	.curve-key span { display: inline-flex; align-items: center; gap: .4rem; }
+	.curve-key i { width: 1rem; height: 2px; }
+	.output-line { background: #15803d; }
+	.slope-line { background: #2563eb; }
+	.input-axis { margin-top: -.65rem; text-align: center; }
+</style>
