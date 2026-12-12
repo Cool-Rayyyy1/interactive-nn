@@ -393,18 +393,8 @@
 
 <svelte:window on:resize={() => ready && el && PlotlyRef.Plots.resize(el)} />
 
-<div
-  class="overflow-hidden grid gap-y-0"
-  style="
-    margin-left: var(--sidebar-w, 72px);
-    width: calc(100% - var(--sidebar-w, 72px));
-    height: 100dvh;
-    min-height: 100vh;
-    grid-template-rows: min-content 1fr;
-    box-sizing: border-box;
-  "
->
-  <header class="box-border pr-3 pl-0 pt-2 pb-2">
+<div class="grid min-h-dvh min-w-0 grid-rows-[auto_1fr]">
+  <header class="min-w-0 box-border pr-3 pl-0 pt-2 pb-2">
     <h2 class="m-0 text-2xl font-semibold leading-tight">Single-Layer Perceptron</h2>
 
     <p class="mt-2 mb-1 text-base text-gray-700 w-full">
@@ -416,7 +406,7 @@
     </p>
 
     <!-- 用 KaTeX 渲染概念公式 -->
-    <div class="m-0 text-lg leading-snug">
+    <div class="m-0 overflow-x-auto text-lg leading-snug">
       {#if neuronCount === 1}
         <Katex>
           y = f( w_1^1 x_1 + w_2^1 x_2 + b )
@@ -534,15 +524,12 @@
     </div>
   </header>
 
-  <div
-    class="grid h-full w-full"
-    style="grid-template-columns: 1fr 1fr;"
-  >
+  <div class="lab-panels">
     <!-- 左：结构图 + 权重输入 -->
     <section class="min-w-0 min-h-0 box-border border rounded border-l-0 p-0 overflow-hidden">
-      <div class="h-full w-full min-h-0 min-w-0 flex flex-col">
+      <div class="flex min-h-full min-w-0 flex-col">
         <!-- 上：perceptron 结构图 -->
-        <div class="flex-1 min-h-0">
+        <div class="min-h-40 flex-1">
           <svg viewBox="0 0 620 260" class="h-full w-full" preserveAspectRatio="xMidYMid meet">
             <defs>
               <marker
@@ -889,14 +876,15 @@
     </section>
 
     <!-- 右：Plotly 曲面图 -->
-    <section class="min-w-0 min-h-0 box-border border rounded overflow-hidden relative">
+    <section class="min-w-0 min-h-[clamp(18rem,90vw,30rem)] box-border border rounded overflow-hidden relative">
       <div class="absolute inset-0 min-w-0 min-h-0 box-border" bind:this={el} />
     </section>
   </div>
 </div>
 
 <style>
-  html, body { height: 100%; }
-  body { margin: 0; overflow: hidden; }
-  :root { --sidebar-w: 72px; }
+  .lab-panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+  }
 </style>

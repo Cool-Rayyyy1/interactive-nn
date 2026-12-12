@@ -251,7 +251,7 @@
   <title>{interactiveVisualization.training.title} | Interactive NN</title>
 </svelte:head>
 
-<div class="min-h-screen text-[#141414] font-sans selection:bg-[#141414] selection:text-[#E4E3E0]">
+<div class="@container min-h-screen text-[#141414] font-sans selection:bg-[#141414] selection:text-[#E4E3E0]">
   <!-- Header -->
   <header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-[#141414] p-4 sm:p-6">
     <div class="min-w-0 flex-[1_1_19rem]">
@@ -297,9 +297,9 @@
     </div>
   </header>
 
-  <main class="grid grid-cols-1 lg:grid-cols-12 h-[calc(100vh-100px)] ">
+  <main class="grid grid-cols-1 @min-[60rem]:h-[calc(100vh-100px)] @min-[60rem]:grid-cols-12">
     <!-- Left Panel: Controls -->
-    <aside class="lg:col-span-3  p-6 overflow-y-auto  backdrop-blur-sm">
+    <aside class="p-6 @min-[60rem]:col-span-3 @min-[60rem]:overflow-y-auto  backdrop-blur-sm">
       <div class="space-y-6">
         
         <!-- Mode Selection -->
@@ -425,7 +425,7 @@
           <h2 class="text-xs case tracking-widest opacity-50 mb-4 flex items-center gap-2 ">
             <Activity class="w-4 h-4" /> Stats
           </h2>
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.5rem),1fr))] gap-4">
             <div class="p-4 border border-[#141414] bg-white rounded-2xl bg-[#f5f5f5] ">
               <div class="text-[10px]  case opacity-50">Epochs</div>
               <div class="text-2xl font-sans font-bold">{epoch}</div>
@@ -445,7 +445,7 @@
     </aside>
 
     <!-- Center Panel: Visualization -->
-    <div class="lg:col-span-6  border-[#141414] p-6 flex flex-col gap-6 overflow-hidden rounded-2xl">
+    <div class="@min-[60rem]:col-span-6 border-[#141414] p-6 flex flex-col gap-6 overflow-hidden rounded-2xl">
       <!-- Network Diagram Component -->
       <NetworkDiagram
         {networkState}
@@ -456,7 +456,7 @@
         }}
       />
 
-      <div class="h-1/3 border border-[#141414] bg-[#141414] text-[#E4E3E0] p-6  text-xs overflow-y-auto rounded-2xl">
+      <div class="@min-[60rem]:h-1/3 border border-[#141414] bg-[#141414] text-[#E4E3E0] p-6  text-xs overflow-y-auto rounded-2xl">
         <div class="flex items-center gap-2 mb-2 opacity-50">
           <Info class="w-4 h-4" /> <span>System Logs</span>
         </div>

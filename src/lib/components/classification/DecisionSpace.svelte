@@ -57,7 +57,7 @@
   });
 </script>
 
-<aside class="lg:col-span-3 p-6 flex flex-col gap-6">
+<aside class="@min-[60rem]:col-span-3 p-6 flex flex-col gap-6">
   <div class="flex-1 border border-[#141414] bg-white relative flex flex-col rounded-2xl">
     <div class="p-4 border-b border-[#141414] flex justify-between items-center bg-[#E4E3E0]/30 ">
       <h2 class="text-xs tracking-widest opacity-50">Decision Space</h2>
@@ -68,7 +68,7 @@
       >Regenerate Data</button>
     </div>
     
-    <div class="flex-1 relative m-4 border border-[#141414]/10 bg-[#E4E3E0]/15">
+    <div class="relative m-4 aspect-square flex-none @min-[60rem]:aspect-auto @min-[60rem]:flex-1 border border-[#141414]/10 bg-[#E4E3E0]/15">
       <canvas 
         bind:this={canvasRef} 
         width={80} 

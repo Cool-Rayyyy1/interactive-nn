@@ -176,7 +176,7 @@
   let maxLoss = $derived(Math.max(...lossHistory.map(h => h.loss), 0.1));
 </script>
 
-<div class="min-h-screen bg-[#E4E3E0] text-[#141414] font-sans selection:bg-[#141414] selection:text-[#E4E3E0]">
+<div class="@container min-h-screen bg-[#E4E3E0] text-[#141414] font-sans selection:bg-[#141414] selection:text-[#E4E3E0]">
   <!-- Header -->
   <header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-[#141414] p-4 sm:p-6">
     <div class="min-w-0 flex-[1_1_19rem]">
@@ -210,8 +210,8 @@
     </div>
   </header>
 
-  <main class="grid grid-cols-1 lg:grid-cols-12 h-[calc(100vh-100px)]">
-    <aside class="lg:col-span-3 border-r border-[#141414] p-6 overflow-y-auto bg-[#E4E3E0]/50 backdrop-blur-sm">
+  <main class="grid grid-cols-1 @min-[60rem]:grid-cols-12 @min-[60rem]:h-[calc(100vh-100px)]">
+    <aside class="@min-[60rem]:col-span-3 border-r border-[#141414] p-6 overflow-y-auto bg-[#E4E3E0]/50 backdrop-blur-sm">
       <div class="space-y-8">
         <section>
           <h2 class="text-xs font-mono uppercase tracking-widest opacity-50 mb-4 flex items-center gap-2">
@@ -282,7 +282,7 @@
           <h2 class="text-xs font-mono uppercase tracking-widest opacity-50 mb-4 flex items-center gap-2">
             <Activity class="w-4 h-4" /> Stats
           </h2>
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.5rem),1fr))] gap-4">
             <div class="p-4 border border-[#141414] bg-white">
               <div class="text-[10px] font-mono uppercase opacity-50">Epoch</div>
               <div class="text-2xl font-serif italic">{epoch}</div>
@@ -316,8 +316,8 @@
       </div>
     </aside>
 
-    <div class="lg:col-span-6 border-r border-[#141414] p-6 flex flex-col gap-6 overflow-hidden">
-      <div class="flex-1 border border-[#141414] bg-white relative overflow-hidden group">
+    <div class="@min-[60rem]:col-span-6 border-r border-[#141414] p-6 flex flex-col gap-6 overflow-hidden">
+      <div class="h-80 flex-none border border-[#141414] bg-white relative overflow-hidden group @min-[60rem]:h-auto @min-[60rem]:flex-1">
         <div class="absolute top-4 left-4 z-10">
           <h2 class="text-xs font-mono uppercase tracking-widest opacity-50 flex items-center gap-2">
             <Network class="w-4 h-4" /> Network Architecture
@@ -463,7 +463,7 @@
         </svg>
       </div>
 
-      <div class="h-1/3 border border-[#141414] bg-[#141414] text-[#E4E3E0] p-6 font-mono text-xs overflow-y-auto">
+      <div class="@min-[60rem]:h-1/3 border border-[#141414] bg-[#141414] text-[#E4E3E0] p-6 font-mono text-xs overflow-y-auto">
         <div class="flex items-center gap-2 mb-2 opacity-50">
           <Info class="w-4 h-4" /> <span>System Logs</span>
         </div>
@@ -477,7 +477,7 @@
       </div>
     </div>
 
-    <aside class="lg:col-span-3 p-6 flex flex-col gap-6">
+    <aside class="@min-[60rem]:col-span-3 p-6 flex flex-col gap-6">
       <div class="flex-1 border border-[#141414] bg-white relative flex flex-col">
         <div class="p-4 border-b border-[#141414] flex justify-between items-center">
           <h2 class="text-xs font-mono uppercase tracking-widest opacity-50">Decision Space</h2>
@@ -487,7 +487,7 @@
           >Regenerate Data</button>
         </div>
         
-        <div class="flex-1 relative m-4 border border-[#141414]/10">
+        <div class="relative m-4 aspect-square flex-none border border-[#141414]/10 @min-[60rem]:aspect-auto @min-[60rem]:flex-1">
           <canvas 
             bind:this={canvas}
             width={400} 
