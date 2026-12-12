@@ -815,11 +815,7 @@
               type="number"
               class="w-24 px-1 py-0.5 border rounded font-mono text-xs"
               step="0.1"
-              value={bias}
-              on:input={(e) => {
-                const v = (e.target as HTMLInputElement).valueAsNumber;
-                bias = Number.isNaN(v) ? 0 : v;
-              }}
+              bind:value={() => bias, (value) => (bias = value ?? 0)}
             />
           </div>
 
@@ -835,8 +831,7 @@
                     type="number"
                     class="w-20 px-1 py-0.5 border rounded font-mono text-xs"
                     step="0.1"
-                    value={neu.w1}
-                    on:input={(e) => updateL1(i, 'w1', (e.target as HTMLInputElement).valueAsNumber)}
+                    bind:value={() => neu.w1, (value) => updateL1(i, 'w1', value ?? 0)}
                   />
                 </label>
 
@@ -846,8 +841,7 @@
                     type="number"
                     class="w-20 px-1 py-0.5 border rounded font-mono text-xs"
                     step="0.1"
-                    value={neu.w2}
-                    on:input={(e) => updateL1(i, 'w2', (e.target as HTMLInputElement).valueAsNumber)}
+                    bind:value={() => neu.w2, (value) => updateL1(i, 'w2', value ?? 0)}
                   />
                 </label>
               </div>
@@ -867,10 +861,7 @@
                       type="number"
                       class="w-20 px-1 py-0.5 border rounded font-mono text-xs"
                       step="0.1"
-                      value={neu2.ws[j]}
-                      on:input={(e) =>
-                        updateL2(k, j, (e.target as HTMLInputElement).valueAsNumber)
-                      }
+                      bind:value={() => neu2.ws[j], (value) => updateL2(k, j, value ?? 0)}
                     />
                   </label>
                 {/each}
