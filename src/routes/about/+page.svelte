@@ -2,9 +2,8 @@
 	<article class="prose lg:prose-xl">
 		<h2>About Interactive NN</h2>
 		<p>
-			Interactive NN is free and open source software, supported by <span class="font-bold"
-				>NIH Grant #####</span
-			>. It is licensed under the
+			<strong>NSF Award #2314156</strong> supported the development of Interactive NN.
+			This free, open-source learning tool is licensed under the
 			<a href="https://en.wikipedia.org/wiki/MIT_License" target="_blank">MIT License</a>.
 		</p>
 

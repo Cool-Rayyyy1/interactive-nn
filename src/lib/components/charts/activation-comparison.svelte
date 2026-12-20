@@ -8,22 +8,22 @@
 	const examples: Record<ActivationFunction, Example> = {
 		[ActivationFunction.Step]: {
 			formula: String.raw`f(z)=\begin{cases}0 & z\le 0\\1 & z>0\end{cases}`,
-			description: 'The perceptron switches on as soon as the weighted sum rises above zero.',
+			description: 'The perceptron switches on as soon as the input z rises above zero.',
 			domain: [-0.2, 1.2], ticks: [0, 0.5, 1]
 		},
 		[ActivationFunction.Sigmoid]: {
 			formula: String.raw`f(z)=\frac{1}{1+e^{-z}}`,
-			description: 'The output rises smoothly from near zero to near one. A weighted sum of zero gives 0.5.',
+			description: 'The output rises smoothly from near zero to near one. At z = 0, the output is 0.5.',
 			domain: [-0.2, 1.2], ticks: [0, 0.5, 1]
 		},
 		[ActivationFunction.Tanh]: {
 			formula: String.raw`f(z)=\frac{e^z-e^{-z}}{e^z+e^{-z}}`,
-			description: 'Negative sums give negative outputs, and positive sums give positive outputs. The curve levels off near −1 and 1.',
+			description: 'The output has the same sign as the input. The curve levels off near −1 and 1.',
 			domain: [-1.2, 1.2], ticks: [-1, 0, 1]
 		},
 		[ActivationFunction.ReLU]: {
 			formula: String.raw`f(z)=\max(0,z)`,
-			description: 'Negative sums produce zero. Positive sums pass through unchanged.',
+			description: 'Negative inputs produce zero. Positive inputs pass through unchanged.',
 			domain: [-0.3, 3.2], ticks: [0, 1, 2, 3]
 		}
 	};
@@ -43,7 +43,7 @@
 </script>
 
 <figure class="activation-figure not-prose">
-	<figcaption>Choose a function to see how it responds to the same weighted sum.</figcaption>
+	<figcaption>Choose a function, then move the slider to see how the output changes.</figcaption>
 	<fieldset>
 		<legend class="sr-only">Activation function</legend>
 		{#each Object.values(ActivationFunction) as kind}
@@ -79,13 +79,13 @@
 					{/snippet}
 				</Chart>
 			</div>
-			<span class="axis-title x-title">Weighted sum · z</span>
+			<span class="axis-title x-title">Input · z</span>
 		</div>
 
 		<div class="readout">
 			<div class="equation"><Equation latex={example.formula} /></div>
 			<p>{example.description}</p>
-			<label class="input-label" for="activation-input">Weighted sum <b>{input.toFixed(1)}</b></label>
+			<label class="input-label" for="activation-input">Input z <b>{input.toFixed(1)}</b></label>
 			<input id="activation-input" type="range" min="-3" max="3" step="0.1" bind:value={input} />
 			<div class="output">Output <output for="activation-input">{Number(output.toFixed(3))}</output></div>
 		</div>

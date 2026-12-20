@@ -28,7 +28,7 @@
   line-height: 1.25;
   letter-spacing: -.025em;
 }
-.math-lesson :where(p) {
+.math-lesson :where(p:not(.not-prose *)) {
   margin: .65em 0;
   max-width: 70ch;
   color: #374d5b;

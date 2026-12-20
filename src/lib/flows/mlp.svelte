@@ -2,7 +2,7 @@
 	import NetworkFigure from './network-figure.svelte';
 
 	const layers = [
-		{ name: 'Inputs', kind: 'input', nodes: ['x₀', 'x₁', 'x₂', 'x₃', 'x₄'] },
+		{ name: 'Inputs', kind: 'input', nodes: ['x₁', 'x₂', 'x₃', 'x₄', 'x₅'] },
 		{ name: 'Hidden layer 1', kind: 'hidden', nodes: ['h₁', 'h₂', 'h₃'] },
 		{ name: 'Hidden layer 2', kind: 'hidden', nodes: ['h₄', 'h₅', 'h₆'] },
 		{ name: 'Output', kind: 'output', nodes: ['ŷ'] }

@@ -17,8 +17,8 @@ export const courseSections: CourseSection[] = [
 		items: [
 			{ title: 'What is a Neural Network?', url: '/getting-started#what-is-a-neural-network' },
 			{ title: 'Perceptrons', url: '/getting-started#perceptrons' },
-			{ title: 'Activation Function', url: '/getting-started#activation-function' },
-			{ title: 'Neural Network', url: '/getting-started#building-on-perceptrons' },
+			{ title: 'Activation Functions', url: '/getting-started#activation-function' },
+			{ title: 'Neural Networks', url: '/getting-started#building-on-perceptrons' },
 			{ title: 'Loss Function', url: '/getting-started#loss-function' }
 		]
 	},
@@ -62,7 +62,8 @@ const archivedLessons: CourseSection[] = [
 const lessonAnchors: Record<string, string> = {
 	'#network-diagram': '#building-on-perceptrons',
 	'#perceptron-diagram': '#perceptrons',
-	'#perceptron-example': '#perceptrons'
+	'#perceptron-example': '#perceptrons',
+	'#rain-forecast': '#perceptrons'
 };
 
 export function courseTrail(pathname: string, hash: string): { title: string; url?: string }[] {

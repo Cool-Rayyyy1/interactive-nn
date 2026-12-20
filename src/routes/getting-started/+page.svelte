@@ -1,247 +1,207 @@
-<script>
+<script lang="ts">
+	import '$lib/underlying-math.css';
+	import { Math as Equation } from 'svelte-math';
+	import { interactiveVisualization } from '$lib/course-navigation';
+	import { binary_step, weighted_sum, weighted_sum_example } from '$lib/math/latex';
 	import Perceptron from '$lib/flows/perceptron.svelte';
-	import { Math } from 'svelte-math';
-	import ActivationComparison from '$lib/components/charts/activation-comparison.svelte';
-	import { binary_step } from '$lib/math/latex';
 	import WeatherPerceptron from '$lib/flows/weather-perceptron.svelte';
+	import ActivationComparison from '$lib/components/charts/activation-comparison.svelte';
 	import Mlp from '$lib/flows/mlp.svelte';
 	import LossExplorer from '$lib/components/charts/loss-explorer.svelte';
-
-	let showWeather = $state(false);
 </script>
 
-<div class="mt-4 flex justify-center">
-	<article class="prose lg:prose-xl">
-		<header class="lesson-intro">
-			<h2>Getting Started with Neural Networks</h2>
-			<p>
-				Neural Networks, sometimes abbreviated "NN," are an important tool in Machine Learning that
-				are used in a variety of applications. These include: automatically recognizing handwritten
-				letters and digits on letters, generating recommendations on social media, playing chess, and
-				even predicting the stock market!
-			</p>
+<svelte:head>
+	<title>Getting Started | Interactive NN</title>
+</svelte:head>
 
-			<p>
-				Different variations of Neural Networks exist, and they can also be used as a component in
-				larger, more complex Machine Learning systems, such as in the <a
-					href="https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)"
-					target="_blank">Transformer</a
-				>
-				architecture that is used in popular applications such as OpenAI's
-				<a href="https://en.wikipedia.org/wiki/ChatGPT" target="_blank">ChatGPT</a>! In fact, GPT is
-				an acronym for
-				<a href="https://en.wikipedia.org/wiki/Generative_pre-trained_transformer" target="_blank"
-					>generative pre-trained transformer</a
-				>, a specific type of
-				<a href="https://en.wikipedia.org/wiki/Large_language_model" target="_blank"
-					>large language model</a
-				>
-				that uses Neural Networks as part of the overall model architecture. Other types of Neural Networks
-				include
-				<a href="https://en.wikipedia.org/wiki/Convolutional_neural_network" target="_blank"
-					>convolutional neural networks</a
-				>
-				and
-				<a href="https://en.wikipedia.org/wiki/Recurrent_neural_network" target="_blank"
-					>recurrent neural networks</a
-				>.
-			</p>
+<article class="math-lesson">
+	<h1>Getting Started</h1>
 
-			<p>
-				Start with one neuron's decision. Then explore how its activation changes that decision,
-				how layers of neurons work together, and how a network measures its prediction error.
-			</p>
-		</header>
-
-		<h3 id="what-is-a-neural-network">What is a Neural Network?</h3>
-		<p>
-			A neural network learns to turn inputs into predictions. For example, a weather model
-			might take readings from the past week and predict tomorrow's temperature. Each reading
-			enters as a number. As those numbers pass through layers of connected neurons, the network
-			combines them into a forecast.
+	<section>
+		<h2 id="what-is-a-neural-network">What is a Neural Network?</h2>
+		<p class="lesson-lead">
+			A neural network learns a mapping from inputs to predictions using training data.
+			This mapping can approximate a complex function.
 		</p>
 		<p>
-			The connections have adjustable <strong>weights</strong>. To see what a weight does,
-			start with a network small enough to follow by hand.
+			For example, a weather model might use readings from the past few weeks to predict
+			tomorrow’s temperature. Each reading enters the model as a number. As the numbers pass
+			through successive layers of connected neurons, each layer transforms them until the
+			network produces a prediction.
 		</p>
-
-		<h3 id="perceptrons">Perceptrons</h3>
 		<p>
-			A <a href="https://en.wikipedia.org/wiki/Perceptron" target="_blank">perceptron</a>
-			makes a yes-or-no decision. It multiplies each input by its weight and adds the products
-			to get a <strong>weighted sum</strong>. In the diagram, the neuron outputs 1 when that
-			sum is greater than zero and 0 otherwise. Try switching off the third input.
+			Each connection has an adjustable <strong>weight</strong>. To see what a weight does,
+			start with a single neuron you can follow by hand. You can also build a larger
+			<a href={interactiveVisualization.network.url}>neural network</a> in Interactive Visualization.
+		</p>
+	</section>
+
+	<section>
+		<h2 id="perceptrons">Perceptrons</h2>
+		<p>
+			A <strong>perceptron</strong> is a simple neuron that makes a yes-or-no decision.
+			It multiplies each input by its weight and adds the products to get a
+			<strong>weighted sum</strong>. Adding a <strong>bias</strong> <i>b</i> shifts the
+			point at which the decision changes.
+		</p>
+		<div class="equation"><Equation latex={weighted_sum} displayMode /></div>
+		<p>
+			The ordinary inputs start at <strong>x₁</strong>. We reserve <strong>x₀ = 1</strong>
+			for the bias. Its weight is <strong>w₀ = b</strong>, so the product w₀x₀ adds exactly
+			<i>b</i> to the sum. The neuron outputs 1 when <strong>z &gt; 0</strong> and 0 otherwise.
 		</p>
 
 		<Perceptron />
 
-		<details class="worked-example" id="perceptron-example">
+		<details id="perceptron-example">
 			<summary>Work through the three-input example</summary>
 			<p>
-				The diagram starts with inputs <Math latex={'(0, 1, 1)'} /> and weights
-				<Math latex={'(1.5, 0, 3)'} />. Each input is either 0 or 1 in this example.
-				A weight can be any <a href="https://en.wikipedia.org/wiki/Real_number" target="_blank">real number</a>.
-				A weight of zero removes that input's contribution.
+				Reset the diagram to start with (x₁, x₂, x₃) = (0, 1, 1), weights
+				(w₁, w₂, w₃) = (1.5, 0, 3), and bias b = 0. Each input is either 0 or 1,
+				but a weight can be any real number.
 			</p>
-			<img src="/real-number-line.png" alt="Positive and negative real numbers on a number line" />
 			<p>
-				Multiply each input by its weight. The three contributions are
-				<Math latex={'0 \\times 1.5 = 0'} />, <Math latex={'1 \\times 0 = 0'} />, and
-				<Math latex={'1 \\times 3 = 3'} />. Their sum is <Math latex={'0 + 0 + 3 = 3'} />.
+				Multiply each input by its weight, then add the bias. The first input is off.
+				The second is on, but its weight is zero. Only the third contributes to the sum.
 			</p>
-			<Math latex={binary_step} displayMode />
+			<div class="equation calculation"><Equation latex={weighted_sum_example} displayMode /></div>
+			<div class="equation"><Equation latex={binary_step} displayMode /></div>
 			<p>
-				The function above takes the weighted sum as its input. Since 3 is above the threshold
-				of zero, the output is 1. Switching off the third input brings the sum to zero and the output to 0.
+				Since 3 is positive, the output is 1. Turn x₃ off and the sum drops to zero,
+				so the output becomes 0. Turn x₃ back on and move the bias to −3.
+				Now z = 3 − 3 = 0. Changing only the bias has flipped the output from 1 to 0.
 			</p>
 		</details>
 
-		<details class="worked-example" bind:open={showWeather}>
+		<details>
 			<summary>Apply a threshold to a rain forecast</summary>
 			<p>
-				Here, each input records whether it rained on one of the past seven days. Recent days
-				carry larger weights. The model predicts rain if the weighted sum exceeds 1.
+				Each input records whether it rained on one of the past seven days, from Monday (x₁)
+				to Sunday (x₇). More recent days carry larger weights. This example predicts rain if
+				the weighted sum <strong>exceeds 1</strong>.
 			</p>
-			{#if showWeather}<WeatherPerceptron />{/if}
 			<p>
-				Only Monday, Tuesday, and Wednesday had rain. Their weights add up to 0.6,
-				which falls below the threshold, so the forecast is no rain.
+				We can keep the same decision rule, z &gt; 0, by setting the bias to <strong>−1</strong>.
+				At first, only Monday through Wednesday are rainy. Their weights add up to
+				0.1 + 0.2 + 0.3 = 0.6, so z = 0.6 − 1 = −0.4 and the forecast is no rain.
+			</p>
+			<WeatherPerceptron />
+			<p>
+				Turn on Thursday. Its weight of 0.4 brings the sum to exactly 1, so z = 0.
+				Now turn on Friday as well. Can you explain why the forecast changes only on the second click?
 			</p>
 		</details>
+	</section>
 
-		<section aria-labelledby="activation-function">
-			<h3 id="activation-function" class="scroll-mt-5">Activation Function</h3>
-			<p>
-				The perceptron's final decision comes from its <strong>activation function</strong>.
-				In general, a neuron applies this function to its weighted sum plus a bias. The binary step
-			outputs either 0 or 1. Suppose we want a neuron
-				to pass along how strong a signal is. A sigmoid responds gradually, so two positive inputs
-				can produce different outputs. Compare how the functions below respond to the same input.
-			</p>
-
-			<ActivationComparison />
-
-			<p>
-				Why does the shape matter? If each layer only multiplies by weights and adds a bias,
-				the whole stack simplifies to a single weighted sum plus a bias. A nonlinear activation
-				between layers lets the network learn relationships whose slope changes. For example,
-				it can learn a curve where the first few hours of studying improve an exam score more
-				than the next few hours.
-			</p>
-		</section>
-
-		<h3 id="building-on-perceptrons">Neural Network</h3>
+	<section>
+		<h2 id="activation-function">Activation Functions</h2>
 		<p>
-			Now connect several neurons. Select an input in the diagram, then follow its connections through the hidden layers to the output.
-			Each neuron in the first hidden layer combines the inputs using its own weights and
-			applies an activation function. Its output becomes an input to the next layer.
-			This lets later neurons combine patterns that earlier neurons picked up.
+			An <strong>activation function</strong> converts the weighted sum plus the bias, z,
+			into a neuron’s output. The perceptron uses a binary step to make a decision.
+			Other functions let a neuron pass along the strength of a signal.
+			Set z to zero and compare the step function with the sigmoid.
 		</p>
 
+		<ActivationComparison />
+
+		<h3>Why is nonlinearity in activation functions important?</h3>
+		<p>
+			A weighted sum is a linear operation. Adding a bias shifts the result.
+			Without nonlinear activation functions, stacking layers of weighted sums and biases
+			still gives a single weighted sum plus a bias. No matter how many layers we add,
+			the network can only fit a straight line to a single input.
+		</p>
+		<p>
+			Nonlinear activations between layers let the network learn more complex relationships.
+			For example, the temperature might rise slowly just after sunrise, climb quickly
+			by midmorning, and level off in the afternoon. One straight line cannot follow all three changes.
+		</p>
+	</section>
+
+	<section>
+		<h2 id="building-on-perceptrons">Neural Networks</h2>
+		<p>
+			A neural network connects neurons in layers. Select an input below, then follow its
+			connections through the hidden layers to the output.
+		</p>
+		<p>
+			Each neuron in the first hidden layer combines the inputs using its own weights and bias,
+			then applies an activation function. Its output becomes an input to neurons in the next
+			layer. Later layers can combine patterns that earlier layers learned. The final layer
+			turns these signals into a prediction, such as tomorrow’s temperature.
+		</p>
 		<Mlp />
+	</section>
 
+	<section>
+		<h2 id="loss-function">Loss Function</h2>
 		<p>
-			The final layer turns those signals into a prediction. A weather network could output
-			tomorrow's temperature. Once the thermometer gives us the actual reading, how do we
-			judge the forecast?
-		</p>
-
-		<h3 id="loss-function" class="scroll-mt-5">Loss Function</h3>
-		<p>
-			A <strong>loss function</strong> compares a prediction with its target and gives the mistake
-			a numerical score. During training, we adjust the network's weights to reduce the average
-			loss across many examples.
+			A <strong>loss function</strong> measures how well a neural network performs and guides
+			the adjustment of its weights. In supervised learning, it compares a prediction with
+			the target value for each training example and assigns a number to the error.
 		</p>
 		<p>
-			Your network forecasts 23 °C, but the thermometer reads 20 °C. The forecast is three
-			degrees too warm. With <strong>squared error</strong>, that costs 3 × 3 = 9 °C².
-			Can you bring the loss down to zero? Click or tap the graph to set a forecast, or drag
-			the orange point left and right. You can also use the arrow keys.
+			Training is an iterative process. The network makes predictions on training examples,
+			calculates the loss, and adjusts its weights to reduce the average loss. Repeating these
+			steps helps the network learn patterns in the data and improve its predictions.
+		</p>
+		<p>
+			Suppose the network predicts 23 °C and the actual temperature is 20 °C.
+			The forecast is 3 °C too high, so the <strong>squared error</strong> is 3 × 3 = 9 °C².
+			Drag the orange point or move the slider. Which prediction brings the loss to zero?
 		</p>
 
 		<LossExplorer />
 
+		<h3>Does it matter which way the prediction is off?</h3>
 		<p>
-			Try a forecast of 22 °C and turn on <strong>Compare both sides of the curve</strong>.
-			Which cooler forecast gets the same score? Now move twice as far from 20 °C and watch how
-			the loss changes. Each point scores one forecast. Average those scores over many forecasts
-			and you get the <strong>mean squared error (MSE)</strong>.
+			Set the forecast to 22 °C and turn on the comparison. A forecast of 18 °C is just as
+			far from 20 °C, so both have a squared error of 4 °C². Now move from 22 °C to 24 °C.
+			What happens to the loss when the error doubles?
 		</p>
-	</article>
-</div>
+		<p>
+			Each point on the curve scores one forecast. Averaging the squared errors across many
+			training examples gives the <strong>mean squared error (MSE)</strong>. This tells us how
+			closely the network’s predictions match the observed temperatures overall.
+		</p>
+		<p>
+			Watch the loss change as you adjust weights in
+			<a href={interactiveVisualization.training.url}>{interactiveVisualization.training.title}</a>,
+			or explore how the network chooses its updates in <a href="/calculus">Underlying Math</a>.
+		</p>
+	</section>
+</article>
 
 <style>
-	.worked-example {
-		margin-block: .75rem;
-		padding: .8rem 1rem;
-		border: 1px solid #ccdcd9;
-		border-radius: .65rem;
-		background: #f7fbfa;
-	}
-
-	.worked-example summary {
-		color: #195e58;
-		cursor: pointer;
-		font-weight: 600;
-	}
-
-	.worked-example summary:focus-visible {
-		outline: 2px solid #14645f;
-		outline-offset: 3px;
-	}
-
-
-	.lesson-intro {
-		margin-block-start: clamp(.75rem, 2vw, 1.75rem);
-		font-family: var(--font-sans);
-	}
-
-	.lesson-intro h2 {
-		margin: 0 0 .5em;
-		color: #172e3d;
-		font-family: inherit;
-		font-size: clamp(2rem, 1.45rem + 2vw, 2.8rem);
-		font-weight: 700;
-		line-height: 1.14;
-		letter-spacing: -.035em;
+	h2, details { scroll-margin-top: 1rem; }
+	#what-is-a-neural-network { margin-top: 1em; }
+	h3 {
+		margin: 1.25em 0 .4em;
+		font-size: 1.18em;
+		font-weight: 650;
+		line-height: 1.4;
 		text-wrap: balance;
 	}
-
-	.lesson-intro p {
-		max-inline-size: 68ch;
-		margin: 0;
-		color: #374955;
-		font-size: clamp(1rem, .93rem + .3vw, 1.125rem);
-		line-height: 1.7;
-		text-wrap: pretty;
+	.equation {
+		margin: 1rem 0;
+		overflow-x: auto;
+		padding: .25rem 0;
+		font-size: 1.16em;
 	}
-
-	.lesson-intro p + p {
-		margin-block-start: 1em;
+	.calculation { font-size: clamp(.85rem, 3.5vw, 1.12rem); }
+	details {
+		margin-block: .75rem;
+		border: 1px solid #ccdcd9;
+		border-radius: .7rem;
+		background: #f7fbfa;
+		padding-inline: clamp(.75rem, 2vw, 1.2rem);
 	}
-
-	.lesson-intro p:first-of-type {
-		max-inline-size: 62ch;
-		color: #243c4a;
-		font-size: clamp(1.125rem, 1.02rem + .45vw, 1.3125rem);
-		line-height: 1.55;
+	summary {
+		padding-block: .85rem;
+		color: #145e58;
+		cursor: pointer;
+		font-weight: 650;
 	}
-
-	.lesson-intro a {
-		color: #14645f;
-		font-weight: 500;
-		text-decoration: underline;
-		text-decoration-color: #83aaa5;
-		text-decoration-thickness: 1px;
-		text-underline-offset: .16em;
-	}
-
-	.lesson-intro a:hover, .lesson-intro a:focus-visible {
-		color: #0d514d;
-		text-decoration-color: currentColor;
-	}
-
-	@media (max-width: 640px) {
-		.lesson-intro { padding-inline: .75rem; }
-	}
+	details[open] { padding-bottom: .5rem; }
+	details[open] summary { border-bottom: 1px solid #d3e4df; }
 </style>
