@@ -1,6 +1,8 @@
 <script lang="ts">
-  import { cn } from '$lib/utils';
-  import { NeuralNetworkModel } from '$lib/hooks/useNeuralNetwork.svelte';
+  import '$lib/components/playground.css';
+  import { onDestroy, untrack } from 'svelte';
+  import { Network, RotateCcw } from 'lucide-svelte';
+  import { NeuralNetworkModel, phaseLengths } from '$lib/hooks/useNeuralNetwork.svelte';
   import type { ActivationType } from '$lib/types';
   import NetworkVisualization from '$lib/components/backpropagationPlay/NetworkVisualization.svelte';
   import TrainingControls from '$lib/components/backpropagationPlay/TrainingControls.svelte';
@@ -18,253 +20,130 @@
   // Create reactive model instance directly using initial constants to avoid Svelte 5 compiler warning
   const model = new NeuralNetworkModel(0.1, 0.5, 10, 'sigmoid', 0.5, 0.8);
 
-  // Sync state values to model config dynamically
+  const phases = [
+    { id: 'forward', label: 'Forward pass' },
+    { id: 'backward', label: 'Backward pass' },
+    { id: 'update', label: 'Update' }
+  ] as const;
+
   $effect(() => {
-    model.updateConfig(learningRate, target, maxEpoch, activationType, x1, x2);
+    const settings = [learningRate, target, maxEpoch, activationType, x1, x2] as const;
+    untrack(() => model.updateConfig(...settings));
   });
+  onDestroy(() => model.destroy());
 </script>
 
-<div class="min-h-scree text-[#141414] selection:bg-[#F27D26]/20 p-4 md:p-6 rounded-2xl">
-  <!-- Control bar -->
-  <div class="max-w-7xl mx-auto mb-8 bg-white border border-[#141414] rounded-2xl overflow-hidden">
-    <!-- Header -->
-    <div class="flex items-center justify-between px-5 py-3 border-b border-black/30 bg-[#f5f5f5]">
-      <div class="flex items-center gap-4">
-        <div class="flex items-center gap-2">
-          <div class="w-2 h-2 rounded-full bg-[#F27D26]"></div>
-          <h1 class="text-xs  font-bold tracking-wider text-[#141414] ">Engine Control & Sandbox</h1>
-        </div>
-      </div>
+<svelte:head>
+  <title>Backpropagation Playground | Interactive NN</title>
+</svelte:head>
 
-      <div class="flex items-center gap-6">
-        <div class="flex flex-col items-end leading-none">
-          <span class="text-[9px] text-[#141414]/60   tracking-wider font-bold">Epoch step</span>
-          <span class="text-xl  font-bold text-[#F27D26] tabular-nums mt-0.5">
-            {String(model.epoch).padStart(4, '0')}
-          </span>
-        </div>
-      </div>
+<article class="nn-playground">
+  <header class="pg-header">
+    <div class="pg-intro">
+      <h1>Backpropagation Playground</h1>
+      <p>Follow a prediction through the network, trace the gradients backward, and see how each weight changes.</p>
     </div>
+    <div class="pg-status">
+      <dl>
+        <div><dt>Epoch</dt><dd>{model.epoch} <span class="limit">/ {maxEpoch}</span></dd></div>
+      </dl>
+      <button class="pg-btn" onclick={() => model.reset()} title="Reset Model Weights">
+        <RotateCcw size={16} /> Reset
+      </button>
+    </div>
+  </header>
 
-    <!-- Control area -->
-    <div class="p-5 bg-white">
-      <TrainingControls 
-        isTraining={model.isTraining}
-        setIsTraining={(val) => {
-          if (val) model.startTrainingLoop();
-          else model.stopTrainingLoop();
-        }}
-        reset={() => model.reset()}
-        handlePrevStep={() => model.handlePrevStep()}
-        handleStep={() => model.handleStep()}
-        stepHistoryLen={model.stepHistory.length}
+  <div class="pg-workspace">
+    <TrainingControls
+      isTraining={model.isTraining}
+      setIsTraining={(val) => {
+        if (val) model.startTrainingLoop();
+        else model.stopTrainingLoop();
+      }}
+      handlePrevStep={() => model.handlePrevStep()}
+      handleStep={() => model.handleStep()}
+      stepHistoryLen={model.stepHistory.length}
+      learningRate={learningRate}
+      setLearningRate={(val) => { learningRate = val; }}
+      target={target}
+      setTarget={(val) => { target = val; }}
+      maxEpoch={maxEpoch}
+      setMaxEpoch={(val) => { maxEpoch = val; }}
+      activationType={activationType}
+      setActivationType={(val) => { activationType = val; }}
+      x1={x1}
+      setX1={(val) => { x1 = val; }}
+      x2={x2}
+      setX2={(val) => { x2 = val; }}
+    />
+    <section class="pg-card network">
+      <div class="pg-heading">
+        <h2 class="pg-title"><Network size={19} /> Network</h2>
+        <span class="progress">
+          {#if model.step === 'idle'}
+            {model.epoch ? 'Epoch complete' : 'Ready to train'}
+          {:else}
+            Step {model.subStep + 1} of {phaseLengths[model.step]}
+          {/if}
+        </span>
+      </div>
+      <ol class="phases" aria-label="Training phases">
+        {#each phases as phase, index}
+          <li aria-current={model.step === phase.id ? 'step' : undefined}>
+            <span>{index + 1}</span> {phase.label}
+          </li>
+        {/each}
+      </ol>
+      <NetworkVisualization
+        weights={model.weights}
+        deltas={model.gradients.biases}
+        neuronValues={model.neuronValues}
+        activeElement={model.activeElement}
         step={model.step}
-        subStep={model.subStep}
-        learningRate={learningRate}
-        setLearningRate={(val) => { learningRate = val; }}
-        target={target}
-        setTarget={(val) => { target = val; }}
-        maxEpoch={maxEpoch}
-        setMaxEpoch={(val) => { maxEpoch = val; }}
-        activationType={activationType}
-        setActivationType={(val) => { activationType = val; }}
-        x1={x1}
-        setX1={(val) => { x1 = val; }}
-        x2={x2}
-        setX2={(val) => { x2 = val; }}
+        {target}
       />
-    </div>
+    </section>
   </div>
 
-  <!-- main part -->
-  <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 ">
-    <!-- left -->
-    <div class="lg:col-span-4 space-y-8 ">
-      <div class="tech-card bg-white rounded-2xl border-black/30 bg-[#f5f5f5]">
-        <ParameterTable 
-          weights={model.weights}
-          biases={model.biases}
-          activeElement={model.activeElement}
-        />
-      </div>
-
-      <div class="tech-card bg-white rounded-2xl">
-        <NotationLegend activationType={activationType} />
-      </div>
+  <div class="lower">
+    <div class="explanation">
+      <MathPanel
+        symbolicMath={model.symbolicMath}
+        numericMath={model.numericMath}
+        step={model.step}
+        epoch={model.epoch}
+        lastLoss={model.history.at(-1)?.loss}
+        detail={model.mathDetails}
+      />
+      <NotationLegend {activationType} />
     </div>
+    <ParameterTable weights={model.weights} biases={model.biases} activeElement={model.activeElement} />
+  </div>
+</article>
 
-    <!-- right -->
-    <div class="lg:col-span-8 space-y-8 rounded-2xl ">
-      <!-- Visualization -->
-      <div class="tech-card bg-white rounded-2xl">
-        <div class="tech-header flex justify-between items-center bg-[#f5f5f5] border-b border-black/30 p-3  ">
-          <div class="flex items-center gap-3 ">
-            <div class={cn(
-              "w-2.5 h-2.5 rounded-full border border-[#141414]",
-              model.step === 'forward' ? 'bg-[#F27D26] animate-pulse' : 
-              model.step === 'backward' ? 'bg-[#F27D26] animate-pulse' : 
-              model.step === 'update' ? 'bg-[#F27D26] animate-pulse' : 
-              'bg-white'
-            )}></div>
-            <span class=" text-xs  tracking-wider ">
-              {model.step === 'idle' ? 'System Idle' : `Current Phase: ${model.step} propagation`}
-            </span>
-          </div>
-
-          <div class=" text-xs   tracking-wider">
-            Sub-step: <span class="text-[#F27D26] font-bold">{model.subStep}</span>
-          </div>
-        </div>
-
-        <div class="p-4 bg-white/40 border-black/30">
-          <NetworkVisualization 
-            weights={model.weights}
-            biases={model.biases}
-            neuronValues={model.neuronValues}
-            activeElement={model.activeElement}
-            step={model.step}
-            target={target}
-          />
-        </div>
-      </div>
-
-      <!-- Educational Cards Section -->
-      <div class="flex flex-col md:flex-row md:flex-nowrap w-full gap-0 border border-black/30  bg-[#f5f5f5] overflow-hidden rounded-2xl">
-        <!-- Forward Pass Card -->
-        <div class={cn(
-          "transition-all duration-300 overflow-hidden flex flex-col border-b md:border-b-0 md:border-r border-black/30",
-          model.step === 'forward' 
-            ? 'md:flex-[8] flex-1 bg-white ring-1 ring-[#F27D26]/20' 
-            : model.step === 'idle'
-              ? 'md:flex-1 flex-1 bg-white'
-              : 'md:flex-[0.45] flex-1 bg-[#f5f5f5] opacity-70'
-        )}>
-          <div class={cn(
-            "tech-header flex justify-between items-center bg-[#f5f5f5] border-b border-black/30 p-3",
-            model.step !== 'idle' && model.step !== 'forward' && "md:flex-col md:items-center md:py-8 md:px-1"
-          )}>
-            <span class={cn(
-              " transition-transform duration-300 text-xs font-bold   tracking-widest",
-              model.step !== 'idle' && model.step !== 'forward' && "md:rotate-90 md:my-10 md:whitespace-nowrap md:origin-center"
-            )}>
-              Phase 01
-            </span>
-            <span class={cn(
-              "font-bold text-[10px] md:text-xs  tracking-widest  truncate",
-              model.step === 'forward' ? "text-[#F27D26]" : "text-[#141414]/60",
-              model.step !== 'idle' && model.step !== 'forward' && "hidden"
-            )}>
-              Forward Pass & MSE
-            </span>
-          </div>
-
-          <div class="p-0 overflow-visible flex-grow flex flex-col justify-center">
-            {#if model.step === 'forward'}
-              <div class="overflow-x-auto overflow-y-visible p-2">
-                <MathPanel symbolicMath={model.symbolicMath} numericMath={model.numericMath} />
-              </div>
-            {:else}
-              {#if model.step === 'idle'}
-                <div class="min-h-[6rem] flex items-center justify-center bg-[#E4E3E0]/10  text-xs  p-4">
-                  <p class="text-[#141414]/50 italic text-center">
-                    Awaiting forward...
-                  </p>
-                </div>
-              {/if}
-            {/if}
-          </div>
-        </div>
-
-        <!-- Backward Pass Card -->
-        <div class={cn(
-          "transition-all duration-300 overflow-hidden flex flex-col border-b md:border-b-0 md:border-r border-black/30",
-          model.step === 'backward' 
-            ? 'md:flex-[8] flex-1 bg-white ring-1 ring-[#F27D26]/20' 
-            : model.step === 'idle'
-              ? 'md:flex-1 flex-1 bg-white'
-              : 'md:flex-[0.45] flex-1 bg-[#E4E3E0]/40 opacity-70'
-        )}>
-          <div class={cn(
-            "tech-header flex justify-between items-center bg-[#f5f5f5] border-black/30 p-3",
-            model.step !== 'idle' && model.step !== 'backward' && "md:flex-col md:items-center md:py-8 md:px-1"
-          )}>
-            <span class={cn(
-              " transition-transform duration-300 text-xs font-bold   tracking-widest",
-              model.step !== 'idle' && model.step !== 'backward' && "md:rotate-90 md:my-10 md:whitespace-nowrap md:origin-center"
-            )}>
-              Phase 02
-            </span>
-            <span class={cn(
-              "font-bold text-[10px] md:text-xs  tracking-widest  truncate",
-              model.step === 'backward' ? "text-[#F27D26]" : "text-[#141414]/60",
-              model.step !== 'idle' && model.step !== 'backward' && "hidden"
-            )}>
-              The "Blame" Game
-            </span>
-          </div>
-
-          <div class="p-0 overflow-visible flex-grow flex flex-col justify-center">
-            {#if model.step === 'backward'}
-              <div class="overflow-x-auto overflow-y-visible p-2">
-                <MathPanel symbolicMath={model.symbolicMath} numericMath={model.numericMath} />
-              </div>
-            {:else}
-              {#if model.step === 'idle'}
-                <div class="min-h-[6rem] flex items-center justify-center bg-[#E4E3E0]/10  text-xs  p-4">
-                  <p class="text-[#141414]/50 italic text-center">
-                    Awaiting backward...
-                  </p>
-                </div>
-              {/if}
-            {/if}
-          </div>
-        </div>
-
-        <!-- Update Card -->
-        <div class={cn(
-          "transition-all duration-300 overflow-hidden flex flex-col",
-          model.step === 'update' 
-            ? 'md:flex-[8] flex-1 bg-white ring-1 ring-[#F27D26]/20' 
-            : model.step === 'idle'
-              ? 'md:flex-1 flex-1 bg-white'
-              : 'md:flex-[0.45] flex-1 bg-[#E4E3E0]/40 opacity-70'
-        )}>
-          <div class={cn(
-            "tech-header flex justify-between items-center bg-[#f5f5f5] border-black/30 p-3",
-            model.step !== 'idle' && model.step !== 'update' && "md:flex-col md:items-center md:py-8 md:px-1"
-          )}>
-            <span class={cn(
-              " transition-transform duration-300 text-xs font-bold   tracking-widest",
-              model.step !== 'idle' && model.step !== 'update' && "md:rotate-90 md:my-10 md:whitespace-nowrap md:origin-center"
-            )}>
-              Phase 03
-            </span>
-            <span class={cn(
-              "font-bold text-[10px] md:text-xs  tracking-widest  truncate",
-              model.step === 'update' ? "text-[#F27D26]" : "text-[#141414]/60",
-              model.step !== 'idle' && model.step !== 'update' && "hidden"
-            )}>
-              Gradient Descent
-            </span>
-          </div>
-
-          <div class="p-0 overflow-visible flex-grow flex flex-col justify-center">
-            {#if model.step === 'update'}
-              <div class="overflow-x-auto overflow-y-visible p-2">
-                <MathPanel symbolicMath={model.symbolicMath} numericMath={model.numericMath} />
-              </div>
-            {:else}
-              {#if model.step === 'idle'}
-                <div class="min-h-[6rem] flex items-center justify-center bg-[#E4E3E0]/10  text-xs  p-4">
-                  <p class="text-[#141414]/50 italic text-center">
-                    Awaiting updates...
-                  </p>
-                </div>
-              {/if}
-            {/if}
-          </div>
-        </div>
-      </div>
-    </div>
-  </main>
-</div>
+<style>
+  .limit { font-size: .9375rem; color: var(--muted); font-weight: 550; }
+  .network { display: flex; flex-direction: column; }
+  .progress { color: var(--muted); font-size: .875rem; font-weight: 600; }
+  .phases { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .phases li {
+    display: flex; align-items: center; justify-content: center; gap: .45rem;
+    color: var(--muted); background: var(--tint); font-size: .875rem;
+    font-weight: 600; padding: .7rem .2rem; border-bottom: 2px solid transparent;
+    text-align: center; text-wrap: balance;
+  }
+  .phases span {
+    display: grid; place-items: center; width: 1.45rem; height: 1.45rem; flex-shrink: 0;
+    border: 1px solid var(--edge); background: white; border-radius: 50%; font-size: .8125rem;
+  }
+  .phases li[aria-current] { border-color: var(--orange); color: var(--ink); background: #fff3e8; }
+  .phases li[aria-current] span { background: var(--ink); color: white; border-color: var(--ink); }
+  .lower { display: grid; grid-template-columns: minmax(0,1fr); align-items: start; gap: var(--gutter); margin-top: var(--gutter); }
+  .explanation { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--gutter); }
+  @container (min-width: 48rem) {
+    .lower { grid-template-columns: minmax(0,1fr) clamp(18rem,32cqw,22rem); }
+  }
+  @container (max-width: 28rem) {
+    .phases li { font-size: .8125rem; flex-direction: column; justify-content: start; gap: .2rem; }
+  }
+</style>

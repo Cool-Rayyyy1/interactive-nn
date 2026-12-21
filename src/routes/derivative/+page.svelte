@@ -1,15 +1,16 @@
 <script lang="ts">
-  import { Calculator, FunctionSquare, Info, Minus, Plus, RefreshCw, Zap, ArrowRight, Play, Square, RotateCcw, TrendingDown } from 'lucide-svelte';
+  import '$lib/components/playground.css';
+  import { Calculator, BookOpen, ChartSpline, ChevronLeft, ChevronRight, Play, SlidersHorizontal, Square, RotateCcw, TrendingDown } from 'lucide-svelte';
   import katex from 'katex';
   import 'katex/dist/katex.min.css';
   import MathPlot from '$lib/components/derivative/MathPlot.svelte';
   import { evaluateFunction, getDerivativeExpr, findLocalMinima } from '$lib/math/derivative-math';
 
   const PRESETS = [
-    { name: 'Quadratic', expr: 'x^2', color: '#3b82f6', startX: -1.5, range: [-1.8, 1.8] as [number, number] },
-    { name: 'Cubic', expr: '0.2x^3 - x', color: '#8b5cf6', startX: -2.5, range: [-3, 3] as [number, number] },
-    { name: 'Cosine', expr: '2 * cos(x)', color: '#ec4899', startX: -1.5, range: [-4.5, 4.5] as [number, number] },
-    { name: 'Valley', expr: '0.1x^4 - x^2 + 2', color: '#f59e0b', startX: -2.8, range: [-3.3, 3.3] as [number, number] },
+    { name: 'Quadratic', expr: 'x^2', startX: -1.5, range: [-1.8, 1.8] as [number, number] },
+    { name: 'Cubic', expr: '0.2x^3 - x', startX: -2.5, range: [-3, 3] as [number, number] },
+    { name: 'Cosine', expr: '2 * cos(x)', startX: -1.5, range: [-4.5, 4.5] as [number, number] },
+    { name: 'Valley', expr: '0.1x^4 - x^2 + 2', startX: -2.8, range: [-3.3, 3.3] as [number, number] },
   ];
 
   // Helper inside Svelte to render KaTeX securely
@@ -24,11 +25,10 @@
   // State
   let expression = $state(PRESETS[0].expr);
   let currentX = $state(PRESETS[0].startX);
-  let h = $state(0.5);
   let learningRate = $state(0.1);
   let decayRate = $state(0.9);
   let useDecay = $state(false);
-  let history = $state<{ x: number; y: number; iteration: number; loss: number }[]>([]);
+  let history = $state<{ x: number; y: number; iteration: number; loss: number; rate: number }[]>([]);
   let iteration = $state(0);
   let isOptimizing = $state(false);
 
@@ -40,24 +40,29 @@
   let derivativeExpr = $derived(getDerivativeExpr(expression));
 
   let xRange = $derived(activePreset.range);
-  
+
   let localMinima = $derived(findLocalMinima(expression, xRange[0], xRange[1]));
-  
+
   let targetY = $derived.by(() => {
     if (localMinima.length === 0) return 0;
     return Math.min(...localMinima.map(m => m.y));
   });
 
   let yAtX = $derived(evaluateFunction(expression, currentX));
-  let yAtXh = $derived(evaluateFunction(expression, currentX + h));
-  let secantSlope = $derived((yAtXh - yAtX) / h);
-
-  let fPrimeX = $derived(evaluateFunction(derivativeExpr, currentX));
-
   let currentLoss = $derived(yAtX);
-  let lossGradient = $derived(fPrimeX);
-
+  let lossGradient = $derived(evaluateFunction(derivativeExpr, currentX));
   let nextX = $derived(currentX - learningRate * lossGradient);
+
+  const outside = $derived(nextX < xRange[0] || nextX > xRange[1]);
+  const formatRate = (rate: number) => rate < .001 ? rate.toPrecision(2) : rate.toFixed(3);
+  const notation = [
+    ['\\theta', 'The parameter we adjust'],
+    ['L(\\theta)', 'Loss at the current parameter'],
+    ['\\eta', 'Learning rate, which sets the step size'],
+    ['dL', 'A small change in loss'],
+    ['d\\theta', 'A small change in the parameter'],
+    ['dL/d\\theta', 'Slope of the loss curve at θ']
+  ];
 
   // Standard substitutions for Parameter (θ) representations in LaTeX
   let latexExpression = $derived.by(() => {
@@ -87,6 +92,7 @@
 
   // Actions
   function resetOptimization() {
+    learningRate = 0.1;
     iteration = 0;
     history = [];
     isOptimizing = false;
@@ -98,6 +104,7 @@
     history = history.slice(0, -1);
     currentX = last.x;
     iteration = last.iteration;
+    learningRate = last.rate;
     isOptimizing = false;
   }
 
@@ -108,28 +115,30 @@
   }
 
   function takeStep() {
+    if (outside) {
+      isOptimizing = false;
+      return;
+    }
     const stepX = nextX;
-    const stepY = evaluateFunction(expression, stepX);
-    const stepLoss = stepY;
-    
+
     // Save previous state to history
-    history = [...history, { x: currentX, y: yAtX, iteration, loss: currentLoss }];
+    history = [...history, { x: currentX, y: yAtX, iteration, loss: currentLoss, rate: learningRate }];
     currentX = stepX;
     iteration += 1;
 
     if (useDecay) {
       learningRate = learningRate * decayRate;
     }
-    
-    // Stop if converged or out of bounds
-    if (Math.abs(lossGradient) < 0.0001 || stepX < xRange[0] || stepX > xRange[1]) {
+
+    // Stop when another step would leave the plot or have a negligible effect.
+    if (Math.abs(lossGradient) < 0.0001 || Math.abs(nextX - currentX) < 1e-8 || outside) {
       isOptimizing = false;
     }
   }
 
   // Interval timer for Svelte Auto Stepping
   $effect(() => {
-    let timer: any;
+    let timer: ReturnType<typeof setInterval>;
     if (isOptimizing) {
       timer = setInterval(takeStep, 200);
     }
@@ -163,353 +172,189 @@
   });
 </script>
 
-<div class="flex min-w-0 flex-col border-2 border-black/30 text-brut-ink xl:h-screen xl:overflow-hidden">
-  <!-- Top Header -->
-  <header class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-black/30 bg-white px-4 py-3 sm:px-6">
-    <div class="flex items-center gap-3">
-      <div>
-        <h1 class="text-lg rif font-black text-brut-ink leading-none">
-          Derivative Playground
-        </h1>
-        <p class="text-[9px] text-[#141414]/60 no case tracking-widest mt-0.5">Gradient descent with one adjustable parameter</p>
-      </div>
+<svelte:head>
+  <title>Derivative Playground | Interactive NN</title>
+</svelte:head>
+
+<article class="nn-playground">
+  <header class="pg-header">
+    <div class="pg-intro">
+      <h1>Derivative Playground</h1>
+      <p>Choose a loss curve and move θ to see how the slope guides the next step.</p>
     </div>
-    <div class="flex items-center gap-4">
-      {#if Math.abs(lossGradient) < 0.001 && iteration > 0}
-        <div class="flex items-center gap-1.5 -orange text-white px-2.5 py-1 border border-black/30 no text-[9px] case tracking-wider font-bold -[1px_1px_0px_#141414]">
-          <Zap class="w-3 h-3 fill-current" />
-          <span>Converged</span>
-        </div>
-      {/if}
-      <div class="flex items-center gap-4 text-xs no">
-        <div class="flex items-center gap-1.5 bg-[#f5f5f5] border border-black/30 px-2 py-0.5 rounded-2xl">
-          <span class="text-brut-ink/55 case text-[9px]">Iter:</span>
-          <span class="font-bold text-brut-ink">{iteration}</span>
-        </div>
-        <div class="flex items-center gap-1.5 bg-[#f5f5f5] border border-black/30 px-2 py-0.5 rounded-2xl">
-          <span class="text-brut-ink/55 case text-[9px]">Loss L(θ):</span>
-          <span class="font-bold text-brut-orange">{isNaN(currentLoss) ? '—' : currentLoss.toFixed(4)}</span>
-        </div>
-      </div>
-      <button 
-         class="bg-[#f5f5f5] hover:-orange hover:text-white hover:border-[#141414] text-brut-ink border-2 border-black/30 -[2px_2px_0px_#141414] hover:-[3px_3px_0px_#141414] active:translate-x-[1px] active:translate-y-[1px] active:-[1px_1px_0px_#141414] px-3 py-1 text-xs no case tracking-wider font-bold transition-all flex items-center gap-2 cursor-pointer rounded-2xl"
-         onclick={resetOptimization}
-      >
-        <RotateCcw class="w-3 h-3" />
-        Reset
-      </button>
+    <div class="pg-status">
+      <dl>
+        <div><dt>Iteration</dt><dd>{iteration}</dd></div>
+        <div><dt>Loss L(θ)</dt><dd class="pg-accent">{currentLoss.toFixed(4)}</dd></div>
+      </dl>
+      <button class="pg-btn" onclick={() => handlePreset(activePreset)}><RotateCcw size={16} /> Reset</button>
     </div>
   </header>
 
-  <div class="flex flex-1 flex-col bg-white xl:flex-row xl:overflow-hidden">
-    <!-- Sidebar Controls -->
-    <aside class="flex w-full shrink-0 flex-col gap-5 p-4 xl:w-80 xl:overflow-y-auto xl:p-5">
-      
-      <section class="bg-[#f5f5f5] border-2 border-black/30 p-4 -[3px_3px_0px_#141414] flex flex-col gap-3 rounded-2xl">
-        <label class="text-[9px] no font-black text-brut-ink case tracking-wider">1. Model Configuration</label>
-        <div class="grid grid-cols-2 gap-1.5">
-          {#each PRESETS as p (p.name)}
-            <button
-              onclick={() => handlePreset(p)}
-              class="py-2 text-[10px] no font-bold border-2 border-black/30 transition-all cursor-pointer -[1.5px_1.5px_0px_#141414] hover:-[2.5px_2.5px_0px_#141414] active:translate-x-[1px] active:translate-y-[1px] active:-[1px_1px_0px_#141414] rounded-2xl {
-                expression === p.expr 
-                  ? 'bg-brut-ink text-white rounded-2xl' 
-                  : 'bg-white text-brut-ink hover:bg-brut-orange hover:text-white rounded-2xl'
-              }"
-            >
-              {p.name}
-            </button>
+  <div class="pg-workspace">
+    <section class="pg-card controls">
+      <div class="pg-heading"><h2 class="pg-title"><SlidersHorizontal size={18} /> Optimization controls</h2></div>
+      <div class="settings">
+        <div class="pg-actions">
+          <button class="pg-btn primary" disabled={outside && !isOptimizing} onclick={() => isOptimizing = !isOptimizing}>
+            {#if isOptimizing}<Square size={15} /> Stop{:else}<Play size={16} /> Auto Step{/if}
+          </button>
+          <button class="pg-btn" onclick={stepBack} disabled={isOptimizing || !history.length} aria-label="Step Back" title="Step Back">
+            <ChevronLeft size={19} />
+          </button>
+          <button class="pg-btn" onclick={takeStep} disabled={isOptimizing || outside} aria-label="Step Forward" title="Step Forward">
+            Step <ChevronRight size={17} />
+          </button>
+        </div>
+        <div class="presets" role="group" aria-label="Loss function">
+          {#each PRESETS as preset}
+            <button class="pg-btn" aria-pressed={activePreset === preset} onclick={() => handlePreset(preset)}>{preset.name}</button>
           {/each}
         </div>
-
-        <div class="p-2 /30 border border-dashed border-black/30/20 mt-1 rounded-2xl bg-[#f5f5f5]">
-          <div class="flex justify-between items-center mb-1 rounded-2xl">
-            <span class="text-[9px] no font-black text-brut-ink case tracking-wider rounded-2xl">Learning Rate (η)</span>
-            <span class="text-[10px] no font-bold text-brut-orange">{isNaN(learningRate) ? '—' : learningRate.toFixed(3)}</span>
+        <div class="pg-field">
+          <div class="pg-label">
+            <label for="loss-parameter">Input parameter θ</label>
+            <output for="loss-parameter">{currentX.toFixed(3)}</output>
           </div>
-        
-
-          <div class="mt-2 pt-2 border-t border-dashed border-black/30/15">
-            <button 
-              onclick={() => useDecay = !useDecay}
-              class="w-full flex items-center justify-between p-1.5 border-2 border-black/30 transition-all no cursor-pointer -[1.5px_1.5px_0px_#141414] hover:-[2.5px_2.5px_0px_#141414] active:translate-x-[1px] active:translate-y-[1px] active:-[1px_1px_0px_#141414] rounded-2xl {
-                useDecay ? 'bg-brut-ink text-white hover:bg-brut-orange hover:text-white' : 'bg-white text-brut-ink hover:bg-brut-ink hover:text-white'
-              }"
-            >
-              <span class="text-[8px] case tracking-wider font-bold">LR Decay (γ)</span>
-              <div class="w-5 h-2.5 bg-white border border-black/30 relative transition-colors">
-                <div class="absolute top-0.5 w-1.5 h-1.5 bg-brut-orange transition-all {useDecay ? 'right-0.5' : 'left-0.5'}" />
-              </div>
-            </button>
-
-            {#if useDecay}
-              <div class="space-y-1 mt-2">
-                <div class="flex justify-between items-center text-[8px] no text-brut-ink/70">
-                  <span>Decay Factor</span>
-                  <span>{decayRate.toFixed(2)}</span>
-                </div>
-                <input 
-                  type="range" 
-                  min="0.5" 
-                  max="0.99" 
-                  step="0.01" 
-                  bind:value={decayRate}
-                  class="w-full cursor-col-resize"
-                />
-              </div>
-            {/if}
-          </div>
-        </div>
-      </section>
-
-      <section class="bg-[#f5f5f5] border-2 border-black/30 p-4 -[3px_3px_0px_#141414] flex flex-col gap-3 rounded-2xl">
-        <label class="text-[9px] no font-black text-brut-ink case tracking-wider">2. Control Optimization</label>
-        <div class="flex gap-1.5">
-          <button
-            onclick={() => isOptimizing = !isOptimizing}
-            class="flex-1 py-1.5 no font-bold text-[10px] case tracking-wider transition-all border-2 border-black/30 cursor-pointer flex items-center justify-center gap-1.5 -[2px_2px_0px_#141414] hover:-[3.5px_3.5px_0px_#141414] active:translate-x-[1.5px] active:translate-y-[1.5px] active:-[1px_1px_0px_#141414] rounded-2xl {
-              isOptimizing 
-                ? 'bg-brut-orange text-white hover:bg-red-500 hover:border-black/30 rounded-2xl' 
-                : 'bg-white text-brut-ink hover:bg-brut-orange hover:text-white rounded-2xl'
-            }"
-          >
-            {#if isOptimizing}
-              <Square class="w-3.5 h-3.5 fill-current rounded-2xl" /> Stop
+          <input id="loss-parameter" type="range" min={xRange[0]} max={xRange[1]} step="0.01"
+            bind:value={currentX} oninput={resetOptimization} aria-describedby="parameter-reading" />
+          <p id="parameter-reading">
+            {#if outside}
+              The next step would move θ outside the slider range. Move θ or step back to explore another slope.
+            {:else if Math.abs(lossGradient) < .0001}
+              The tangent is nearly horizontal. The gradient is close to zero.
             {:else}
-              <Play class="w-3.5 h-3.5 fill-current rounded-2xl" /> Auto Step
-            {/if}
-          </button>
-          
-          <button
-            onclick={takeStep}
-            disabled={isOptimizing}
-            class="w-12 h-9 bg-white border-2 border-black/30 -[2px_2px_0px_#141414] hover:-[3.5px_3.5px_0px_#141414] flex items-center justify-center hover:bg-brut-orange hover:text-white active:translate-x-[1.5px] active:translate-y-[1.5px] active:-[1px_1px_0px_#141414] disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer rounded-2xl"
-            title="Step Forward"
-          >
-            <ArrowRight class="w-4 h-4" />
-          </button>
-          
-          <button
-            onclick={stepBack}
-            disabled={isOptimizing || history.length === 0}
-            class="w-12 h-9 bg-white border-2 border-black/30 -[2px_2px_0px_#141414] hover:-[3.5px_3.5px_0px_#141414] flex items-center justify-center hover:bg-brut-ink hover:text-white active:translate-x-[1.5px] active:translate-y-[1.5px] active:-[1px_1px_0px_#141414] disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer rounded-2xl"
-            title="Step Back"
-          >
-            <RotateCcw class="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        <div class="p-2.5 /30 border border-dashed border-black/30/20 mt-1 rounded-2xl">
-          <div class="flex justify-between text-[9px] no font-black case mb-1 ">
-            <label for="loss-parameter" class="text-sm">Input parameter θ</label>
-            <span class="text-brut-orange italic font-bold">{isNaN(currentX) ? '—' : currentX.toFixed(2)}</span>
-          </div>
-          <input 
-            type="range" 
-            id="loss-parameter" aria-describedby="parameter-reading"
-            min={xRange[0]} 
-            max={xRange[1]} 
-            step="0.01" 
-            bind:value={currentX}
-            oninput={resetOptimization}
-            class="w-full cursor-col-resize"
-          />
-          <p id="parameter-reading" class="mt-2 text-sm leading-snug">
-            Move θ to choose where to measure the slope. At θ = {currentX.toFixed(2)},
-            the loss is {currentLoss.toFixed(3)} and its derivative is {lossGradient.toFixed(3)}.
-            {#if lossGradient < 0}
-              A small increase in θ lowers the loss here.
-            {:else if lossGradient > 0}
-              A small decrease in θ lowers the loss here.
-            {:else}
-              The tangent is horizontal here.
+              The slope is <strong>{lossGradient.toFixed(3)}</strong>.
+              A small {lossGradient < 0 ? 'increase' : 'decrease'} in θ lowers the loss here.
             {/if}
           </p>
         </div>
-      </section>
-
-      <section class="bg-[#f5f5f5] border-2 border-black/30 p-4 -[3px_3px_0px_#141414] flex flex-col gap-2 rounded-2xl">
-        <label class="text-[9px] no font-black text-brut-ink case tracking-wider">3. Notation Guide</label>
-        <div class="space-y-2 no text-[9px]">
-          <div class="flex items-center gap-2 pb-1.5 border-b border-black/30/10">
-            <div class="w-6 h-6 border border-black/30  flex items-center justify-center font-bold text-[10px] text-brut-ink flex-shrink-0">
-              {@html renderMath("\\theta")}
+        <div class="rate">
+          <div class="pg-label">Learning rate (η) <strong class="pg-accent">{formatRate(learningRate)}</strong></div>
+          <label class="decay"><input type="checkbox" bind:checked={useDecay} /> Learning rate decay</label>
+          {#if useDecay}
+            <div class="pg-field">
+              <div class="pg-label"><label for="decay">Decay factor (γ)</label><output for="decay">{decayRate.toFixed(2)}</output></div>
+              <input id="decay" type="range" min="0.5" max="0.99" step="0.01" bind:value={decayRate} />
             </div>
-            <div>
-              <div class="font-bold text-[#141414]">Parameter (θ)</div>
-              <div class="text-[8px] text-[#141414]/65 leading-tight">The adjustable input to this loss function.</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2 pb-1.5 border-b border-black/30/10">
-            <div class="w-6 h-6 border border-black/30  flex items-center justify-center font-bold text-[10px] text-brut-ink flex-shrink-0">
-              {@html renderMath("L")}
-            </div>
-            <div>
-              <div class="font-bold text-[#141414]">Loss Function (L)</div>
-              <div class="text-[8px] text-[#141414]/65 leading-tight">The loss value at the chosen θ.</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2 pb-1.5 border-b border-black/30/10">
-            <div class="w-6 h-6 border border-black/30  flex items-center justify-center font-bold text-[10px] text-brut-ink flex-shrink-0">
-              {@html renderMath("\\eta")}
-            </div>
-            <div>
-              <div class="font-bold text-[#141414]">Learning Rate (η)</div>
-              <div class="text-[8px] text-[#141414]/65 leading-tight">Step size scaling factor.</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2 pb-1.5 border-b border-black/30/10">
-            <div class="w-6 h-6 border border-black/30  flex items-center justify-center font-bold text-[10px] text-brut-ink flex-shrink-0">
-              {@html renderMath("dL")}
-            </div>
-            <div>
-              <div class="font-bold text-[#141414]">dL</div>
-              <div class="text-[8px] text-[#141414]/65 leading-tight"> change in loss.</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2 pb-1.5 border-b border-black/30/10">
-            <div class="w-6 h-6 border border-black/30  flex items-center justify-center font-bold text-[10px] text-brut-ink flex-shrink-0">
-              {@html renderMath("d\\theta")}
-            </div>
-            <div>
-              <div class="font-bold text-[#141414]">dθ</div>
-              <div class="text-[8px] text-[#141414]/65 leading-tight">change in parameter.</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <div class="w-6 h-6 border border-black/30  flex items-center justify-center font-bold text-[10px] text-brut-ink flex-shrink-0">
-              {@html renderMath("\\frac{dL}{d\\theta}")}
-            </div>
-            <div>
-              <div class="font-bold text-[#141414]">dL/dθ</div>
-              <div class="text-[8px] text-[#141414]/65 leading-tight">Local change in loss per unit increase in θ.</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SVG Mini history line graph -->
-      <div class="mt-auto">
-        <div class="h-28 w-full bg-white border-2 border-black/30 -[2px_2px_0px_#141414] relative overflow-hidden flex flex-col justify-between rounded-2xl">
-          <div class="text-[8px] no font-black text-brut-ink case z-10 pl-2">L(θ) History</div>
-          <div class="w-full h-16 relative overflow-visible mt-2">
-            {#if lossHistoryData.length > 0}
-              <svg width="100%" height="100%" viewBox="0 0 270 80" class="overflow-visible" preserveAspectRatio="none">
-                <line x1="0" y1="10" x2="270" y2="10" stroke="#141414" stroke-opacity="0.1" stroke-dasharray="2 2" />
-                <line x1="0" y1="45" x2="270" y2="45" stroke="#141414" stroke-opacity="0.1" stroke-dasharray="2 2" />
-                <line x1="0" y1="75" x2="270" y2="75" stroke="#141414" stroke-opacity="0.1" stroke-dasharray="2 2" />
-                <polyline
-                  fill="none"
-                  stroke="#F27D26"
-                  stroke-width="2.5"
-                  points={historyPoints}
-                />
-              </svg>
-            {:else}
-              <div class="w-full h-full flex items-center justify-center text-[8px] no font-bold text-brut-ink/40">
-                NO HISTORY
-              </div>
-            {/if}
-          </div>
+          {/if}
         </div>
       </div>
-    </aside>
+    </section>
 
-    <!-- Graph Content Area -->
-    <main class="flex-1 p-6 flex flex-col min-w-0  gap-6 overflow-y-auto">
-      <div class="flex-1 min-h-[400px] bg-white border-2 border-black/30 -[5px_5px_0px_#141414] overflow-hidden relative rounded-2xl">
-        <!-- Elegant Header Decal -->
-        <div class="absolute top-4 left-4 z-10 bg-[#f5f5f5] border border-black/30 px-3 py-1 text-[9px] no case tracking-widest font-bold flex items-center gap-1.5 -[1.5px_1.5px_0px_#141414] rounded-2xl">
-          <span class="w-1.5 h-1.5 bg-brut-orange animate-pulse" />
-          <span>Loss Surface Projection: L(θ)</span>
-        </div>
-        
-        <div class="absolute inset-0">
-           <MathPlot 
-            expression={expression}
-            xRange={xRange}
-            yRange={[-3.5, 3.5]}
-            currentX={currentX}
-            h={h}
-            history={history}
-            targetY={targetY}
-            gradient={lossGradient}
-            learningRate={learningRate}
-            minima={localMinima}
-            width={800}
-            height={500}
-          />
-        </div>
+    <section class="pg-card graph">
+      <div class="pg-heading">
+        <h2 class="pg-title"><ChartSpline size={19} /> Loss curve</h2>
+        <span class="minimum">Local minimum ≈ {targetY.toFixed(3)}</span>
       </div>
-
-      <!-- Optimization Metrics Panel -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 shrink-0 no text-brut-ink ">
-        <!-- The Update Tool -->
-        <div class="bg-[#f5f5f5] border-2 border-black/30 p-4 -[4px_4px_0px_#141414] flex flex-col justify-between group overflow-hidden rounded-2xl">
-          <div class="flex items-center gap-2 mb-2 pb-1.5 border-b border-dashed border-black/30/15">
-            <Zap class="w-3 h-3 text-brut-orange" />
-            <h4 class="text-[9px] font-black case tracking-wider">Update Rule</h4>
-          </div>
-          <div class="space-y-2">
-            <div class="text-xs text-brut-ink font-bold text-center scale-105">
-              {@html renderMath("\\theta_{next} = \\theta - \\eta \\cdot \\frac{dL}{d\\theta}")}
-            </div>
-            <div class="/40 border border-dashed border-black/30/20 p-2 text-center">
-              <div class="text-[10px] mibold text-brut-ink/80 scale-105">
-                {@html renderMath(`${isNaN(currentX) ? '\\text{NaN}' : currentX.toFixed(2)} - ${isNaN(learningRate) ? '\\text{NaN}' : learningRate.toFixed(2)} \\cdot ${isNaN(lossGradient) ? '\\text{NaN}' : lossGradient.toFixed(2)}`)}
-              </div>
-              <div class="text-center mt-1 pt-1 border-t border-black/30/15">
-                <span class="text-xl font-black text-brut-orange no tracking-tighter">
-                  {isNaN(nextX) ? '—' : nextX.toFixed(3)}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Gradient Detail -->
-        <div class="bg-[#f5f5f5] border-2 border-black/30 p-4 -[4px_4px_0px_#141414] flex flex-col justify-between overflow-hidden rounded-2xl">
-          <div class="flex items-center gap-2 mb-2 pb-1.5 border-b border-dashed border-black/30/15">
-            <RefreshCw class="w-3 h-3 text-brut-ink" />
-            <h4 class="text-[9px] font-black case tracking-wider">Derivative at the selected input</h4>
-          </div>
-          <div class="space-y-2 text-center">
-            <div class="text-xs text-brut-ink font-bold scale-105">
-              {@html renderMath(`\\frac{dL}{d\\theta} = L'(\\theta) = ${latexDerivative}`)}
-            </div>
-            <div class="/40 border border-dashed border-black/30/20 p-2 text-center">
-              <div class="text-[9px] text-[#141414] scale-105">
-                {@html renderMath(`L'(${isNaN(currentX) ? '\\text{NaN}' : currentX.toFixed(2)})`)}
-              </div>
-              <div class="text-xl font-black text-brut-ink no tracking-tighter mt-1 pt-1 border-t border-black/30/15">
-                {isNaN(lossGradient) ? '—' : lossGradient.toFixed(4)}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Loss Function -->
-        <div class="bg-[#f5f5f5] border-2 border-black/30 p-4 -[4px_4px_0px_#141414] flex flex-col justify-between overflow-hidden rounded-2xl">
-          <div class="flex items-center gap-2 mb-2 pb-1.5 border-b border-dashed border-black/30/15">
-            <FunctionSquare class="w-3 h-3 text-brut-ink" />
-            <h4 class="text-[9px] font-black case tracking-wider">Loss Function</h4>
-          </div>
-          <div class="space-y-2">
-            <div class="text-xs text-brut-ink font-bold text-center truncate scale-105">
-              {@html renderMath(`L(\\theta) = ${latexExpression}`)}
-            </div>
-            <div class="/40 border border-dashed border-black/30/20 p-2 text-center">
-              <div class="text-[9px] text-brut-ink/80 scale-105">
-                {@html renderMath(`L(${isNaN(currentX) ? '\\text{NaN}' : currentX.toFixed(2)})`)}
-              </div>
-              <div class="text-xl font-black text-brut-ink no tracking-tighter mt-1 pt-1 border-t border-black/30/15">
-                {isNaN(yAtX) ? '—' : yAtX.toFixed(3)}
-              </div>
-            </div>
-          </div>
-        </div>
-
+      <div class="plot-area">
+        <MathPlot {expression} {currentX} {learningRate} gradient={lossGradient} {history} minima={localMinima} {xRange} />
       </div>
-    </main>
+      <div class="legend" class:negative={lossGradient < 0}>
+        <span><i class="tangent"></i> Tangent</span>
+        <span><i class="arrow gradient"></i> Gradient</span>
+        <span><i class="arrow update"></i> Update</span>
+        <span><i class="ring"></i> Local minimum</span>
+      </div>
+    </section>
   </div>
-</div>
+
+  <section class="pg-card calculations">
+    <div class="pg-heading"><h2 class="pg-title"><Calculator size={19} /> One step of gradient descent</h2></div>
+    <div class="metrics">
+      <div>
+        <h3>Loss function</h3>
+        <div class="equation">{@html renderMath(`L(\\theta) = ${latexExpression}`)}</div>
+        <strong>L(θ) ≈ {currentLoss.toFixed(4)}</strong>
+      </div>
+      <div>
+        <h3>Derivative</h3>
+        <div class="equation">{@html renderMath(`L'(\\theta) = ${latexDerivative}`)}</div>
+        <strong>L′(θ) ≈ {lossGradient.toFixed(4)}</strong>
+      </div>
+      <div>
+        <h3>Update rule</h3>
+        <div class="equation">{@html renderMath('\\theta_{\\text{next}} = \\theta - \\eta \\cdot \\frac{dL}{d\\theta}')}</div>
+        <strong>{currentX.toFixed(3)} − {formatRate(learningRate)} × ({lossGradient.toFixed(3)}) ≈ {nextX.toFixed(3)}</strong>
+      </div>
+    </div>
+  </section>
+
+  <div class="lower">
+    <section class="pg-card guide">
+      <div class="pg-heading"><h2 class="pg-title"><BookOpen size={18} /> Notation guide</h2></div>
+      <dl>
+        {#each notation as [symbol, meaning]}
+          <div><dt>{@html renderMath(symbol)}</dt><dd>{meaning}</dd></div>
+        {/each}
+      </dl>
+    </section>
+    <section class="pg-card">
+      <div class="pg-heading"><h2 class="pg-title"><TrendingDown size={19} /> Loss history</h2></div>
+      <div class="history">
+        {#if history.length}
+          <svg viewBox="-3 0 276 80" role="img" aria-label="Loss over {iteration} steps">
+            <polyline points={historyPoints} stroke="#a64409" fill="none" stroke-width="2.5" vector-effect="non-scaling-stroke" />
+          </svg>
+          <div><span>Start {history[0].loss.toFixed(4)}</span><span>Now {currentLoss.toFixed(4)}</span></div>
+        {:else}
+          <p>Choose <strong>Step</strong> or <strong>Auto Step</strong> to see how the loss changes over time.</p>
+        {/if}
+      </div>
+    </section>
+  </div>
+</article>
+
+<style>
+  .pg-status dl, .legend, .legend span, .decay { display: flex; align-items: center; gap: .5rem; }
+  .pg-status dl { gap: 1rem; }
+  .pg-status div:last-child { min-width: 5.3rem; }
+  .settings, .rate, .presets, .guide dl { display: grid; gap: 1.05rem; }
+  .settings, .guide dl, .history { padding: var(--gutter); }
+  .pg-actions .pg-btn { padding-inline: .48rem; gap: .22rem; }
+  .presets { grid-template-columns: repeat(2, minmax(0,1fr)); gap: .5rem; }
+  .presets .pg-btn { padding: .4rem; min-height: 2.35rem; }
+  .controls, .graph { display: flex; flex-direction: column; }
+  .settings { flex: 1; align-content: space-between; }
+  .rate { gap: .7rem; border-top: 1px solid #dddfe3; padding-top: .8rem; }
+  .decay { cursor: pointer; font-weight: 500; }
+  .decay input { accent-color: var(--ink); width: 1.05rem; height: 1.05rem; }
+  .minimum, .legend, p, dd, .history { font-size: .9rem; color: var(--muted); }
+  p strong { color: var(--ink); }
+  #parameter-reading { min-height: 4.35em; }
+  .plot-area { position: relative; flex: 1; min-height: clamp(19rem, 32cqw, 27rem); }
+  .legend { justify-content: center; flex-wrap: wrap; gap: .5rem 1.15rem; padding: .65rem var(--gutter) 1rem; }
+  .legend span { white-space: nowrap; }
+  .tangent, .arrow { width: 1.35rem; border-top: 2px dashed #64748b; }
+  .arrow { position: relative; border-top: 3px solid; }
+  .arrow::after { content: ''; position: absolute; right: 0; top: -5.5px; border: 4px solid transparent; border-right: 0; border-left: 6px solid currentColor; }
+  .gradient { color: #d96311; transform: rotate(-25deg); }
+  .update { color: #087d71; transform: rotate(155deg); }
+  .negative .gradient { transform: rotate(205deg); }
+  .negative .update { transform: rotate(25deg); }
+  .ring { width: .75rem; height: .75rem; border: 2px solid #087d71; border-radius: 50%; }
+  .calculations, .lower { margin-top: var(--gutter); }
+  .metrics, .lower { display: grid; grid-template-columns: minmax(0,1fr); }
+  .metrics > div { padding: var(--gutter); min-width: 0; }
+  .metrics > div + div { border-top: 1px solid #dddfe3; }
+  .metrics h3 { font-weight: 650; }
+  .equation { display: flex; align-items: center; font-size: 1rem; min-height: 3.6rem; overflow-x: auto; padding-block: .45rem; }
+  .equation :global(.katex) { white-space: normal; }
+  .metrics strong { color: var(--accent); font-size: 1rem; font-weight: 650; }
+  .lower { gap: var(--gutter); }
+  .guide { container-type: inline-size; }
+  .guide dl { gap: .6rem 1rem; }
+  .guide dl div { display: flex; gap: .65rem; align-items: center; }
+  dt { font-size: .97rem; }
+  .guide dt { min-width: 3.5rem; padding: .35rem; background: var(--tint); border-radius: .4rem; text-align: center; }
+  .history svg { max-height: 8.5rem; width: 100%; }
+  .history div { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: space-between; margin-top: .6rem; }
+  @container (min-width: 31rem) {
+    .guide dl { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  }
+  @container (min-width: 46rem) {
+    .metrics { grid-template-columns: 1fr 1fr 1.35fr; }
+    .metrics > div + div { border-left: 1px solid #dddfe3; border-top: 0; }
+    .lower { grid-template-columns: minmax(0,1.8fr) minmax(0,1fr); }
+  }
+</style>

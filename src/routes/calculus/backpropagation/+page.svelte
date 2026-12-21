@@ -70,14 +70,15 @@
 <article class="math-lesson">
 	<h1>Backpropagation</h1>
 	<p class="lesson-lead">
-		A network predicts 4 when the target is 6. Would increasing a hidden weight bring the
-		prediction closer to 6? Backpropagation works backward from the loss to find how a small change in each
-		weight would affect it.
+		Backpropagation calculates how a small change in each weight would affect the loss.
+		It starts at the output and works backward through the network, using the chain rule
+		to connect the derivatives from one layer to the next.
 	</p>
 
 	<h2>Follow one training example</h2>
 	<p>
-		The input is <strong>x = 2</strong> and the target is <strong>y = 6</strong>.
+		Consider a network with one hidden neuron and one output neuron.
+		For this training example, the input is <strong>x = 2</strong> and the target is <strong>y = 6</strong>.
 		The hidden neuron multiplies the input by its weight <strong>w = 1</strong>.
 		Its ReLU activation passes positive values through and returns zero for negative values.
 		The output neuron multiplies that activation by a second weight, <strong>v = 2</strong>.

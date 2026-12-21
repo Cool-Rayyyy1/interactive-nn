@@ -1,13 +1,12 @@
 <script lang="ts">
+	import '$lib/underlying-math.css';
 	import ActivationChart from '$lib/components/charts/activation-chart.svelte';
 	import {
 		dx_relu,
 		dx_sigmoid,
-		dx_step,
 		dx_tanh,
 		relu,
 		sigmoid,
-		step,
 		tanh
 	} from '$lib/math/latex';
 	import { ActivationFunction, type SeriesData } from '$lib/types';
@@ -18,15 +17,6 @@
 	const keys = ['activation', 'derivative'];
 
 	const inputRange = range(-3, 3, 0.01);
-
-	let stepData: SeriesData[] = inputRange.map(
-		(val): SeriesData =>
-			<SeriesData>{
-				input: val,
-				activation: +activate(ActivationFunction.Step, val).toFixed(4),
-				derivative: +derive(ActivationFunction.Step, val).toFixed(4)
-			}
-	);
 
 	const smallInputRange = range(-3, 3, 0.1);
 
@@ -58,42 +48,49 @@
 	);
 </script>
 
-<div class="flex justify-center">
-	<article class="prose lg:prose-xl">
-		<div id="derivative-of-activation-functions">
-			<h2>Derivatives of Activation Functions</h2>
-			<p>Here the input <strong>x</strong> is the weighted sum plus bias that reaches the activation function.
-				Choose a position on the horizontal axis. At that same input, the green curve gives the output
-				<strong>f(x)</strong> and the blue curve gives its local slope <strong>f′(x)</strong>.</p>
-			<p>For example, sigmoid at x = 0 has output 0.5 and slope 0.25. Increasing the input by 0.01
-				therefore raises the output by about 0.0025. During backpropagation, this slope scales
-				the gradient passed back through that neuron.</p>
-		</div>
+<svelte:head>
+	<title>Derivatives of Activation Functions | Interactive NN</title>
+</svelte:head>
 
-		<div id="step">
-			<h3>Step</h3>
-			<div class="grid grid-cols-1 gap-y-2">
-				<div class="grid grid-cols-1 gap-2 md:grid-cols-2">
-					<Card.Root class="flex items-center">
-						<Math latex={step} displayMode />
-					</Card.Root>
-					<Card.Root class="flex items-center">
-						<Math latex={dx_step} displayMode />
-					</Card.Root>
-				</div>
+<article class="math-lesson">
+	<header id="derivative-of-activation-functions">
+		<h1>Derivatives of Activation Functions</h1>
+		<p class="lesson-lead">
+			At any point where an activation function is differentiable, its
+			<strong>derivative</strong> is the <strong>slope of the tangent line</strong>
+			to its graph at that point.
+		</p>
+		<p>
+			In the graphs below, <strong>x</strong> is the weighted sum plus the bias.
+			Choose a value of x and look at the green curve, <strong>f(x)</strong>.
+			Imagine drawing a straight line through that point that follows the curve’s direction.
+			This is the tangent line. Its slope is the change in height divided by the change in x
+			along the line.
+		</p>
+		<p>
+			The height of the blue curve, <strong>f′(x)</strong>, gives that slope at the same x.
+			Where the green curve rises steeply, the blue curve has a large positive value.
+			Where the green curve flattens out, the blue curve approaches zero.
+			At a sharp corner, such as ReLU at x = 0, the two sides have different slopes,
+			so there is no single derivative.
+		</p>
+		<p>
+			For the sigmoid function at x = 0, the green curve has height 0.5 and the blue curve
+			has height 0.25. The tangent slope of 0.25 means that increasing x by 0.01 raises
+			the output by approximately <strong>0.25 × 0.01 = 0.0025</strong>.
+			During backpropagation, this same slope multiplies the gradient arriving from the next layer.
+		</p>
+	</header>
 
-				<ActivationChart data={stepData} stepAtZero slopeUndefinedAtZero showDx={true} {keys} />
-			</div>
-		</div>
-
+	<div class="prose max-w-none lg:prose-xl">
 		<div id="sigmoid">
 			<h3>Sigmoid</h3>
 			<div class="grid grid-cols-1 gap-y-2">
-				<div class="grid grid-cols-1 gap-2 md:grid-cols-2">
-					<Card.Root class="flex items-center">
+				<div class="grid grid-cols-1 gap-2 @min-[42rem]/lesson:grid-cols-2">
+					<Card.Root class="min-w-0 items-center-safe overflow-x-auto">
 						<Math latex={sigmoid} displayMode />
 					</Card.Root>
-					<Card.Root class="flex items-center">
+					<Card.Root class="min-w-0 items-center-safe overflow-x-auto">
 						<Math latex={dx_sigmoid} displayMode />
 					</Card.Root>
 				</div>
@@ -105,11 +102,11 @@
 		<div id="tanh">
 			<h3>Tanh</h3>
 			<div class="grid grid-cols-1 gap-y-2">
-				<div class="grid grid-cols-1 gap-2 md:grid-cols-2">
-					<Card.Root class="flex items-center">
+				<div class="grid grid-cols-1 gap-2 @min-[42rem]/lesson:grid-cols-2">
+					<Card.Root class="min-w-0 items-center-safe overflow-x-auto">
 						<Math latex={tanh} displayMode />
 					</Card.Root>
-					<Card.Root class="flex items-center">
+					<Card.Root class="min-w-0 items-center-safe overflow-x-auto">
 						<Math latex={dx_tanh} displayMode />
 					</Card.Root>
 				</div>
@@ -121,11 +118,11 @@
 		<div id="relu">
 			<h3>ReLU</h3>
 			<div class="grid grid-cols-1 gap-y-2">
-				<div class="grid grid-cols-1 gap-2 md:grid-cols-2">
-					<Card.Root class="flex items-center">
+				<div class="grid grid-cols-1 gap-2 @min-[42rem]/lesson:grid-cols-2">
+					<Card.Root class="min-w-0 items-center-safe overflow-x-auto">
 						<Math latex={relu} displayMode />
 					</Card.Root>
-					<Card.Root class="flex items-center">
+					<Card.Root class="min-w-0 items-center-safe overflow-x-auto">
 						<Math latex={dx_relu} displayMode />
 					</Card.Root>
 				</div>
@@ -133,5 +130,5 @@
 				<ActivationChart data={reluData} slopeUndefinedAtZero showDx={true} {keys} />
 			</div>
 		</div>
-	</article>
-</div>
+	</div>
+</article>

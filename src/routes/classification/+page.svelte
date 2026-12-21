@@ -253,14 +253,14 @@
 
 <div class="@container min-h-screen text-[#141414] font-sans selection:bg-[#141414] selection:text-[#E4E3E0]">
   <!-- Header -->
-  <header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-[#141414] p-4 sm:p-6">
+  <header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-[#141414] p-4 sm:py-6">
     <div class="min-w-0 flex-[1_1_19rem]">
-      <h1 class="text-3xl font-sans font-bold tracking-tight flex items-center gap-3 animate-fade-in">
-        <Zap class="size-8 shrink-0 text-[#F27D26]" aria-hidden="true" />
-        Perceptron
+      <h1 class="text-[clamp(1.375rem,3.5cqw,1.875rem)] font-bold leading-tight tracking-tight text-balance flex items-center gap-2 sm:gap-3">
+        <Zap class="size-6 sm:size-8 shrink-0 text-[#F27D26]" aria-hidden="true" />
+        {interactiveVisualization.training.title}
       </h1>
-      <p class="mt-1 text-sm leading-snug text-[#49535a]">
-        {interactiveVisualization.training.title} · Binary Classification
+      <p class="mt-1 text-base leading-snug text-[#49535a]">
+        Binary Classification
       </p>
     </div>
     <div class="flex flex-wrap items-center gap-3">
@@ -275,7 +275,7 @@
       <button 
         onclick={togglePlay}
         disabled={mode === 'manual'}
-        class="px-8 py-3 border border-[#141414] flex items-center gap-2 transition-all rounded-2xl {
+        class="px-4 sm:px-6 py-3 border border-[#141414] flex items-center gap-2 transition-all rounded-2xl {
           mode === 'manual' 
             ? 'opacity-40 bg-[#E1DFDB] text-[#141414]/40 border-gray-400 cursor-not-allowed' 
             : isPlaying 
@@ -290,60 +290,60 @@
         {:else}
           <Play class="w-5 h-5" />
         {/if}
-        <span class=" case tracking-wider">
+        <span class="font-medium tracking-wide">
           {mode === 'manual' ? 'Backprop Paused' : isPlaying ? 'Stop' : 'Train'}
         </span>
       </button>
     </div>
   </header>
 
-  <main class="grid grid-cols-1 @min-[60rem]:h-[calc(100vh-100px)] @min-[60rem]:grid-cols-12">
+  <main class="grid grid-cols-1 @min-[46rem]:grid-cols-[17.5rem_minmax(0,1fr)] @min-[60rem]:grid-cols-[minmax(17.5rem,1fr)_minmax(0,2fr)_minmax(14rem,1fr)] @min-[60rem]:h-[max(39rem,calc(100vh-7rem))]">
     <!-- Left Panel: Controls -->
-    <aside class="p-6 @min-[60rem]:col-span-3 @min-[60rem]:overflow-y-auto  backdrop-blur-sm">
+    <aside class="min-w-0 p-4 @min-[46rem]:row-span-2 @min-[60rem]:row-span-1 @min-[60rem]:overflow-y-auto">
       <div class="space-y-6">
         
         <!-- Mode Selection -->
-        <section class="p-4 border border-[#141414] bg-[#F27D26]/10 rounded-2xl" id="section-mode">
-          <h2 class="text-xs  case tracking-widest opacity-80 mb-3 flex items-center gap-1.5 font-bold">
+        <section class="p-3 border border-[#141414] bg-[#F27D26]/10 rounded-2xl" id="section-mode">
+          <h2 class="text-base tracking-wide mb-3 flex items-center gap-1.5 font-bold">
             <Zap class="w-4 h-4 text-[#F27D26]" /> Training Mode
           </h2>
-          <div class="grid grid-cols-2 gap-2 text-[10px]  case">
+          <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6.5rem),1fr))] gap-2 text-sm">
             <button
               onclick={() => {
                 mode = 'auto';
               }}
-              class="p-2 border border-[#141414] transition-all flex flex-col items-center justify-center gap-0.5 rounded-2xl {
+              class="px-1 py-2.5 border border-[#141414] transition-all flex flex-col items-center justify-center gap-0.5 rounded-2xl {
                 mode === 'auto' ? 'bg-[#141414] text-[#E4E3E0] font-bold' : 'bg-white text-black hover:bg-[#141414]/10'
               }"
               id="btn-mode-auto"
             >
               <span>Auto mode</span>
-              <span class="text-[7.5px] opacity-70 font-normal">Backpropagation</span>
+              <span class="text-xs opacity-80 font-normal">Backpropagation</span>
             </button>
             <button
               onclick={() => {
                 mode = 'manual';
                 isPlaying = false;
               }}
-              class="p-2 border border-[#141414] transition-all flex flex-col items-center justify-center gap-0.5 rounded-2xl {
+              class="px-1 py-2.5 border border-[#141414] transition-all flex flex-col items-center justify-center gap-0.5 rounded-2xl {
                 mode === 'manual' ? 'bg-[#141414] text-[#E4E3E0] font-bold' : 'bg-white text-black hover:bg-[#141414]/10'
               }"
               id="btn-mode-manual"
             >
               <span>Manual mode</span>
-              <span class="text-[7.5px] opacity-70 font-normal">Tuning</span>
+              <span class="text-xs opacity-80 font-normal">Tuning</span>
             </button>
           </div>
         </section>
 
         <section id="section-config">
-          <h2 class="text-xs  case tracking-widest opacity-50 mb-4 flex items-center gap-2 rounded-2xl ">
+          <h2 class="text-base font-bold tracking-wide text-[#141414]/80 mb-4 flex items-center gap-2 rounded-2xl ">
             <Settings2 class="w-4 h-4" /> Configuration
           </h2>
           
           <div class="space-y-6 ">
             <div>
-              <label class="text-sm font-sans font-semibold block mb-2 " for="range-lr">
+              <label class="text-[0.9375rem] font-semibold block mb-2 " for="range-lr">
                 Learning Rate: {learningRate.toFixed(3)} {mode === 'manual' ? '(Offline)' : ''}
               </label>
               <input 
@@ -363,7 +363,7 @@
 
             <div class="space-y-4">
               <div class="flex justify-between items-center">
-                <span class="text-sm font-sans font-semibold" id="label-hddl-layers">Hidden Layers</span>
+                <span class="text-[0.9375rem] font-semibold" id="label-hddl-layers">Hidden Layers</span>
                 <div class="flex gap-2">
                   <button onclick={removeLayer} class="p-1  border border-[#141414] hover:bg-[#141414] hover:text-[#E4E3E0] rounded-2xl" aria-label="Decrease layers"><Minus class="w-4 h-4" /></button>
                   <button onclick={addLayer} class="p-1 border border-[#141414] hover:bg-[#141414] hover:text-[#E4E3E0] rounded-2xl" aria-label="Increase layers"><Plus class="w-4 h-4" /></button>
@@ -374,17 +374,17 @@
                 {#each layers as layer, idx}
                   <div class="p-3 border border-[#141414] bg-white/50 transition-all rounded-2xl ">
                     <div class="flex justify-between items-center mb-2">
-                      <span class="text-[10px]  case opacity-50">Layer {idx + 1}</span>
+                      <span class="text-sm font-medium text-[#141414]/75">Layer {idx + 1}</span>
                       <div class="flex items-center gap-2">
                         <button 
                           onclick={() => updateLayer(idx, { neurons: Math.max(1, layer.neurons - 1) })}
-                          class="w-5 h-5 border border-[#141414] flex items-center justify-center text-xs rounded-2xl "
+                          class="size-6 border border-[#141414] flex items-center justify-center text-base rounded-2xl "
                           aria-label="Decrease neurons"
                         >-</button>
-                        <span class=" text-sm w-4 text-center">{layer.neurons}</span>
+                        <span class="text-base font-medium w-4 text-center">{layer.neurons}</span>
                         <button 
                           onclick={() => updateLayer(idx, { neurons: Math.min(8, layer.neurons + 1) })}
-                          class="w-5 h-5 border border-[#141414] flex items-center justify-center text-xs rounded-2xl"
+                          class="size-6 border border-[#141414] flex items-center justify-center text-base rounded-2xl"
                           aria-label="Increase neurons"
                         >+</button>
                       </div>
@@ -392,7 +392,7 @@
                     <select 
                       bind:value={layer.activation}
                       onchange={(e) => updateLayer(idx, { activation: (e.target as HTMLSelectElement).value as ActivationType })}
-                      class="w-full bg-transparent border border-[#141414] p-1.5 text-xs  case"
+                      class="w-full bg-transparent border border-[#141414] rounded-lg p-2 text-base"
                       aria-label="Layer activation class"
                     >
                       <option value="relu">ReLU</option>
@@ -422,17 +422,17 @@
         {/if}
 
         <section id="section-stats">
-          <h2 class="text-xs case tracking-widest opacity-50 mb-4 flex items-center gap-2 ">
+          <h2 class="text-base font-bold tracking-wide text-[#141414]/80 mb-4 flex items-center gap-2 ">
             <Activity class="w-4 h-4" /> Stats
           </h2>
-          <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.5rem),1fr))] gap-4">
-            <div class="p-4 border border-[#141414] bg-white rounded-2xl bg-[#f5f5f5] ">
-              <div class="text-[10px]  case opacity-50">Epochs</div>
-              <div class="text-2xl font-sans font-bold">{epoch}</div>
+          <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-3">
+            <div class="p-3 border border-[#141414] rounded-2xl bg-[#f5f5f5] ">
+              <div class="text-sm font-medium text-[#141414]/75">Epochs</div>
+              <div class="text-[1.625rem] font-bold tabular-nums">{epoch}</div>
             </div>
-            <div class="p-4 border border-[#141414] bg-white rounded-2xl bg-[#f5f5f5]">
-              <div class="text-[10px]  case opacity-50">Loss (MSE)</div>
-              <div class="text-2xl font-sans font-bold">
+            <div class="p-3 border border-[#141414] rounded-2xl bg-[#f5f5f5]">
+              <div class="text-sm font-medium text-[#141414]/75">Loss (MSE)</div>
+              <div class="text-[1.625rem] font-bold tabular-nums">
                 {currentLoss.toFixed(4)}
               </div>
             </div>
@@ -445,7 +445,7 @@
     </aside>
 
     <!-- Center Panel: Visualization -->
-    <div class="@min-[60rem]:col-span-6 border-[#141414] p-6 flex flex-col gap-6 overflow-hidden rounded-2xl">
+    <div class="min-w-0 p-4 flex flex-col gap-4 @min-[60rem]:overflow-y-auto">
       <!-- Network Diagram Component -->
       <NetworkDiagram
         {networkState}
@@ -456,8 +456,8 @@
         }}
       />
 
-      <div class="@min-[60rem]:h-1/3 border border-[#141414] bg-[#141414] text-[#E4E3E0] p-6  text-xs overflow-y-auto rounded-2xl">
-        <div class="flex items-center gap-2 mb-2 opacity-50">
+      <div class="max-h-52 shrink-0 border border-[#141414] bg-[#141414] text-[#E4E3E0] p-4 text-sm leading-relaxed overflow-y-auto rounded-2xl">
+        <div class="flex items-center gap-2 mb-2 text-base font-semibold opacity-85">
           <Info class="w-4 h-4" /> <span>System Logs</span>
         </div>
         <p class="mb-1 text-[#F27D26]">{">> "}Initializing neural network with {layers.length} hidden layers...</p>

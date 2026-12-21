@@ -184,116 +184,202 @@
   <title>{interactiveVisualization.network.title} | Interactive NN</title>
 </svelte:head>
 
-<div class="min-h-screen text-[#141414] flex flex-col select-none antialiased p-4 md:p-6 overflow-x-hidden">
+<div class="@container min-h-screen text-[#141414] flex flex-col select-none antialiased p-3 sm:p-4 md:p-6">
 
-  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+  <main class="flex-1 grid grid-cols-1 @min-[43rem]:grid-flow-col @min-[43rem]:grid-rows-[auto_auto] @min-[43rem]:grid-cols-[minmax(18rem,5fr)_minmax(0,7fr)] gap-6 items-stretch">
 
-    <!-- LEFT PANEL -->
-    <div class="lg:col-span-5 flex flex-col gap-6">
+    <!-- CONFIG CARD -->
+    <section class="@container min-w-0 bg-white border rounded-2xl p-4 @min-[57rem]:p-5 flex flex-col gap-5 shadow-sm">
 
-      <!-- CONFIG CARD -->
-      <section class="bg-white border rounded-2xl p-5 flex flex-col gap-5 shadow-sm">
+      <h3 class="text-base leading-snug font-extrabold tracking-wide flex items-center gap-2 border-b border-black/30 pb-3">
+        <Sliders class="size-[1.125rem] shrink-0 text-[#F27D26]" />
+        Configurations
+      </h3>
 
-        <h3 class="text-xs font-black tracking-widest flex items-center gap-2 border-b border-black/30 pb-3">
-          <Sliders class="w-4 h-4 text-[#F27D26]" />
-          Configurations
-        </h3>
+      <!-- Layer Count -->
+      <div class="space-y-2">
+        <span class="text-sm text-[#141414]/80 font-bold tracking-wide block">
+          Network Layer Depth
+        </span>
 
-        <!-- Layer Count -->
-        <div class="space-y-2">
-          <label class="text-[10px] text-[#141414]/70 font-black tracking-widest block">
-            Network Layer Depth
-          </label>
+        <div class="grid grid-cols-2 gap-1 bg-[#f5f5f5] p-1 border border-black/30 rounded-2xl">
 
-          <div class="grid grid-cols-2 gap-1 bg-[#f5f5f5] p-1 border border-black/30 rounded-2xl">
+          {#each [1, 2] as num}
+            <button
+              onclick={() => {
+                layerCount = num;
+                activeLayerIdx = 0;
+              }}
+              class="
+                py-2
+                text-sm @min-[20rem]:text-base
+                font-bold
+                transition
+                duration-200
+                cursor-pointer
+                rounded-2xl
+                active:scale-[0.98]
 
-            {#each [1, 2] as num}
-              <button
-                onclick={() => {
-                  layerCount = num;
-                  activeLayerIdx = 0;
-                }}
-                class="
-                  py-2
-                  text-xs
-                  font-bold
-                  transition
-                  duration-200
-                  cursor-pointer
-                  rounded-2xl
-                  active:scale-[0.98]
+                {
+                  layerCount === num
+                    ? 'bg-[#141414] text-white'
+                    : 'text-[#141414]/60 hover:bg-white hover:text-[#141414] hover:scale-[1.02]'
+                }
+              "
+            >
+              {num} {num === 1 ? 'Hidden Layer' : 'Hidden Layers'}
+            </button>
+          {/each}
 
-                  {
-                    layerCount === num
-                      ? 'bg-[#141414] text-white'
-                      : 'text-[#141414]/60 hover:bg-white hover:text-[#141414] hover:scale-[1.02]'
-                  }
-                "
-              >
-                {num} {num === 1 ? 'Hidden Layer' : 'Hidden Layers'}
-              </button>
-            {/each}
+        </div>
+      </div>
 
+      <!-- Neuron Count -->
+      <div class="space-y-2">
+
+        <span class="text-sm text-[#141414]/80 font-bold tracking-wide block">
+          {layerCount === 2 ? "Layer 1 (L1) Hidden Neurons" : "Number of Hidden Neurons"}
+        </span>
+
+        <div class="grid grid-cols-3 gap-1 bg-[#f5f5f5] p-1 border border-black/30 rounded-2xl">
+
+          {#each [1, 2, 3] as num}
+            <button
+              onclick={() => setNeuronCount(num)}
+              class="
+                py-2
+                text-sm @min-[20rem]:text-base
+                font-bold
+                transition
+                duration-200
+                cursor-pointer
+                rounded-2xl
+                active:scale-[0.98]
+
+                {
+                  neuronCount === num
+                    ? 'bg-[#141414] text-white'
+                    : 'text-[#141414]/60 hover:bg-white hover:text-[#141414] hover:scale-[1.02]'
+                }
+              "
+            >
+              {num} {num === 1 ? 'Node' : 'Nodes'}
+            </button>
+          {/each}
+
+        </div>
+      </div>
+
+      <!-- Bias Box -->
+      <div class="bg-[#f5f5f5] border border-black/30 rounded-3xl p-4 @min-[20rem]:p-5 flex flex-col gap-4">
+
+        <div class="flex flex-col gap-2">
+
+          <div class="flex justify-between items-center text-[0.9375rem]">
+            <span class="font-bold">
+              Bias
+            </span>
+
+            <span class="font-bold text-[#F27D26]">
+              {bias >= 0 ? `+${bias.toFixed(1)}` : bias.toFixed(1)}
+            </span>
           </div>
+
+          <input
+            type="range"
+            min="-6"
+            max="6"
+            step="0.1"
+            aria-label="Bias"
+            bind:value={bias}
+            class="
+              w-full
+              h-2
+              rounded-full
+              bg-white
+              border
+              border-black/30
+              appearance-none
+              cursor-ew-resize
+              accent-[#F27D26]
+              outline-none
+            "
+          />
         </div>
 
-        <!-- Neuron Count -->
-        <div class="space-y-2">
+        <span class="text-[0.8125rem] text-[#141414]/70 leading-normal">
+          Bias offsets the activation boundary of all neurons.
+        </span>
 
-          <label class="text-[10px] text-[#141414]/70 font-black tracking-widest block">
-            {layerCount === 2 ? "Layer 1 (L1) Hidden Neurons" : "Number of Hidden Neurons"}
-          </label>
+      </div>
 
-          <div class="grid grid-cols-3 gap-1 bg-[#f5f5f5] p-1 border border-black/30 rounded-2xl">
+      <!-- Synaptic Weights -->
+      <div class="border border-black/30 bg-[#f5f5f5] rounded-3xl p-4 @min-[20rem]:p-5 space-y-4">
 
-            {#each [1, 2, 3] as num}
-              <button
-                onclick={() => setNeuronCount(num)}
-                class="
-                  py-2
-                  text-xs
-                  font-bold
-                  transition
-                  duration-200
-                  cursor-pointer
-                  rounded-2xl
-                  active:scale-[0.98]
+        <div class="flex flex-wrap gap-2 justify-between items-center">
 
-                  {
-                    neuronCount === num
-                      ? 'bg-[#141414] text-white'
-                      : 'text-[#141414]/60 hover:bg-white hover:text-[#141414] hover:scale-[1.02]'
-                  }
-                "
-              >
-                {num} {num === 1 ? 'Node' : 'Nodes'}
-              </button>
-            {/each}
+          <span class="text-sm tracking-wide font-bold">
+            Weights
+          </span>
 
-          </div>
+          <button
+            onclick={randomizeNeuronsWeights}
+            class="
+              bg-white
+              border
+              border-black/30
+              rounded-2xl
+              px-3
+              py-2
+              text-sm
+              flex
+              items-center
+              gap-2
+              transition
+              duration-200
+              cursor-pointer
+              hover:bg-[#F27D26]
+              hover:text-white
+              hover:scale-[1.02]
+              active:scale-[0.98]
+            "
+          >
+            <RotateCcw class="size-3.5" />
+            Randomize
+          </button>
+
         </div>
 
-        <!-- Bias Box -->
-        <div class="bg-[#f5f5f5] border border-black/30 rounded-3xl p-5 flex flex-col gap-4">
+        <!-- Weight Slider -->
+        <div class="space-y-4">
 
           <div class="flex flex-col gap-2">
 
-            <div class="flex justify-between items-center text-xs">
-              <span class="font-bold">
-                Bias
+            <div class="flex justify-between items-center text-sm font-bold">
+
+              <span class="text-[#141414]/70">
+                Weight 1 (w₁)
               </span>
 
-              <span class="font-bold text-[#F27D26]">
-                {bias >= 0 ? `+${bias.toFixed(1)}` : bias.toFixed(1)}
+              <span class="bg-white border border-black/30 rounded-xl px-2 py-1">
+                {neurons[activeNeuronIdx].w1.toFixed(1)}
               </span>
+
             </div>
 
             <input
               type="range"
-              min="-6"
-              max="6"
+              min="-12"
+              max="12"
               step="0.1"
-              bind:value={bias}
+              aria-label="Weight 1 (w₁)"
+              value={neurons[activeNeuronIdx].w1}
+              oninput={(e) =>
+                handleWeightChange(
+                  "w1",
+                  parseFloat((e.target as HTMLInputElement).value)
+                )
+              }
               class="
                 w-full
                 h-2
@@ -303,263 +389,172 @@
                 border-black/30
                 appearance-none
                 cursor-ew-resize
-                accent-[#F27D26]
+                accent-[#141414]
                 outline-none
               "
             />
+
           </div>
 
-          <span class="text-[10px] text-[#141414]/60 leading-relaxed">
-            Bias offsets the activation boundary of all neurons.
+        </div>
+
+        <!-- Activation -->
+        <div class="flex flex-col gap-2">
+
+          <label for="neuron-activation" class="text-sm text-[#141414]/80 font-bold tracking-wide">
+            Activation Function
+          </label>
+
+          <select
+            id="neuron-activation"
+            value={neurons[activeNeuronIdx].act}
+            onchange={(e) =>
+              handleNeuronActivationChange(
+                (e.target as HTMLSelectElement).value as Act
+              )
+            }
+            class="
+              w-full
+              bg-white
+              border
+              border-black/30
+              rounded-2xl
+              px-4
+              py-3
+              text-base
+              text-[#141414]
+              focus:outline-none
+              transition
+              duration-200
+              cursor-pointer
+              hover:bg-[#fafafa]
+            "
+          >
+            <option value="sign">sign</option>
+            <option value="step">step</option>
+            <option value="tanh">tanh</option>
+            <option value="sigmoid">sigmoid</option>
+            <option value="relu">relu</option>
+          </select>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- TESTING CARD -->
+    <section class="@container min-w-0 bg-white border rounded-3xl p-4 @min-[57rem]:p-5 flex flex-col justify-between gap-4 shadow-sm">
+
+      <h3 class="text-base leading-snug font-extrabold tracking-wide flex items-center gap-2 border-b border-black/30 pb-3">
+        <Binary class="size-[1.125rem] shrink-0 text-[#F27D26]" />
+        Coordinate Evaluation
+      </h3>
+
+      <div class="grid grid-cols-2 gap-3 @min-[20rem]:gap-4">
+
+        <div class="flex flex-col gap-2 bg-[#f5f5f5] border border-black/30 rounded-3xl p-3 @min-[20rem]:p-4">
+
+          <span class="text-sm font-bold tracking-wide">
+            Input x₁
           </span>
 
-        </div>
-
-        <!-- Synaptic Weights -->
-        <div class="border border-black/30 bg-[#f5f5f5] rounded-3xl p-5 space-y-4">
-
-          <div class="flex justify-between items-center">
-
-            <span class="text-[10px] tracking-widest font-black">
-              Weights
-            </span>
-
-            <button
-              onclick={randomizeNeuronsWeights}
-              class="
-                bg-white
-                border
-                border-black/30
-                rounded-2xl
-                px-3
-                py-2
-                text-[10px]
-                flex
-                items-center
-                gap-2
-                transition
-                duration-200
-                cursor-pointer
-                hover:bg-[#F27D26]
-                hover:text-white
-                hover:scale-[1.02]
-                active:scale-[0.98]
-              "
-            >
-              <RotateCcw class="w-3 h-3" />
-              Randomize
-            </button>
-
-          </div>
-
-          <!-- Weight Slider -->
-          <div class="space-y-4">
-
-            <div class="flex flex-col gap-2">
-
-              <div class="flex justify-between items-center text-[11px] font-bold">
-
-                <span class="text-[#141414]/70">
-                  Weight 1 (w₁)
-                </span>
-
-                <span class="bg-white border border-black/30 rounded-xl px-2 py-1">
-                  {neurons[activeNeuronIdx].w1.toFixed(1)}
-                </span>
-
-              </div>
-
-              <input
-                type="range"
-                min="-12"
-                max="12"
-                step="0.1"
-                value={neurons[activeNeuronIdx].w1}
-                oninput={(e) =>
-                  handleWeightChange(
-                    "w1",
-                    parseFloat((e.target as HTMLInputElement).value)
-                  )
-                }
-                class="
-                  w-full
-                  h-2
-                  rounded-full
-                  bg-white
-                  border
-                  border-black/30
-                  appearance-none
-                  cursor-ew-resize
-                  accent-[#141414]
-                  outline-none
-                "
-              />
-
-            </div>
-
-          </div>
-
-          <!-- Activation -->
-          <div class="flex flex-col gap-2">
-
-            <label class="text-[10px] text-[#141414]/70 font-black tracking-widest">
-              Activation Function
-            </label>
-
-            <select
-              value={neurons[activeNeuronIdx].act}
-              onchange={(e) =>
-                handleNeuronActivationChange(
-                  (e.target as HTMLSelectElement).value as Act
-                )
-              }
-              class="
-                w-full
-                bg-white
-                border
-                border-black/30
-                rounded-2xl
-                px-4
-                py-3
-                text-sm
-                text-[#141414]
-                focus:outline-none
-                transition
-                duration-200
-                cursor-pointer
-                hover:bg-[#fafafa]
-              "
-            >
-              <option value="sign">sign</option>
-              <option value="step">step</option>
-              <option value="tanh">tanh</option>
-              <option value="sigmoid">sigmoid</option>
-              <option value="relu">relu</option>
-            </select>
-
-          </div>
+          <input
+            type="number"
+            aria-label="Input x₁"
+            bind:value={testX1}
+            class="
+              bg-white
+              border
+              border-black/30
+              rounded-2xl
+              px-3
+              py-2
+              w-full min-w-0 text-base
+              focus:outline-none
+            "
+          />
 
         </div>
 
-      </section>
+        <div class="flex flex-col gap-2 bg-[#f5f5f5] border border-black/30 rounded-3xl p-3 @min-[20rem]:p-4">
 
-      <!-- TESTING CARD -->
-      <section class="bg-white border rounded-3xl p-5 flex flex-col gap-4 shadow-sm">
-
-        <h3 class="text-xs font-black tracking-widest flex items-center gap-2 border-b border-black/30 pb-3">
-          <Binary class="w-4 h-4 text-[#F27D26]" />
-          Coordinate Evaluation
-        </h3>
-
-        <div class="grid grid-cols-2 gap-4">
-
-          <div class="flex flex-col gap-2 bg-[#f5f5f5] border border-black/30 rounded-3xl p-4">
-
-            <span class="text-[10px] font-bold tracking-wider">
-              Input x₁
-            </span>
-
-            <input
-              type="number"
-              bind:value={testX1}
-              class="
-                bg-white
-                border
-                border-black/30
-                rounded-2xl
-                px-3
-                py-2
-                text-sm
-                focus:outline-none
-              "
-            />
-
-          </div>
-
-          <div class="flex flex-col gap-2 bg-[#f5f5f5] border border-black/30 rounded-3xl p-4">
-
-            <span class="text-[10px] font-bold tracking-wider">
-              Input x₂
-            </span>
-
-            <input
-              type="number"
-              bind:value={testX2}
-              class="
-                bg-white
-                border
-                border-black/30
-                rounded-2xl
-                px-3
-                py-2
-                text-sm
-                focus:outline-none
-              "
-            />
-
-          </div>
-
-        </div>
-
-        <!-- Output -->
-        <div class="bg-[#f5f5f5] border border-black/30 rounded-2xl px-5 py-4 flex items-center justify-between">
-
-          <div class="flex items-center gap-3">
-
-            <Gauge class="w-5 h-5 text-[#F27D26]" />
-
-            <div>
-              <span class="text-[10px] tracking-wider font-black block">
-                Output
-              </span>
-
-              <span class="text-[11px] text-[#141414]/60">
-                at x₁={testX1.toFixed(1)}, x₂={testX2.toFixed(1)}
-              </span>
-            </div>
-
-          </div>
-
-          <span class="text-2xl font-bold tracking-tight">
-            y = {outputVal.toFixed(4)}
+          <span class="text-sm font-bold tracking-wide">
+            Input x₂
           </span>
 
+          <input
+            type="number"
+            aria-label="Input x₂"
+            bind:value={testX2}
+            class="
+              bg-white
+              border
+              border-black/30
+              rounded-2xl
+              px-3
+              py-2
+              w-full min-w-0 text-base
+              focus:outline-none
+            "
+          />
+
         </div>
 
-      </section>
+      </div>
+
+      <!-- Output -->
+      <div class="bg-[#f5f5f5] border border-black/30 rounded-2xl p-4 flex flex-wrap gap-x-3 gap-y-1 items-center justify-between">
+
+        <div class="flex items-center gap-3">
+
+          <Gauge class="w-5 h-5 text-[#F27D26]" />
+
+          <div>
+            <span class="text-sm tracking-wide font-bold block">
+              Output
+            </span>
+
+            <span class="text-sm text-[#141414]/70">
+              at x₁={testX1.toFixed(1)}, x₂={testX2.toFixed(1)}
+            </span>
+          </div>
+
+        </div>
+
+        <span class="text-[1.625rem] font-bold tracking-tight tabular-nums whitespace-nowrap">
+          y = {outputVal.toFixed(4)}
+        </span>
+
+      </div>
+
+    </section>
+
+    <!-- PLOT -->
+    <div class="min-w-0 flex flex-col bg-white border rounded-[28px] p-3 @min-[50rem]:p-5 relative shadow-sm">
+
+      <ThreeDPlot
+        {neurons}
+        {bias}
+        outputActivation={layerCount === 2 || neuronCount > 1 ? outputActivation : neurons[0]?.act || "tanh"}
+        {layerCount}
+        layer2Neurons={layerCount === 2 ? layer2Neurons : []}
+        {bias2}
+      />
 
     </div>
 
-    <!-- RIGHT PANEL -->
-    <div class="lg:col-span-7 flex flex-col gap-6">
+    <!-- NETWORK -->
+    <div class="@container min-w-0 bg-white border rounded-[28px] p-3 @min-[50rem]:p-5 shadow-sm">
 
-      <!-- PLOT -->
-      <div class="flex-1 min-h-[380px] flex flex-col bg-white border rounded-[28px] p-5 relative overflow-hidden shadow-sm">
-
-        <ThreeDPlot
-          {neurons}
-          {bias}
-          outputActivation={layerCount === 2 || neuronCount > 1 ? outputActivation : neurons[0]?.act || "tanh"}
-          {layerCount}
-          layer2Neurons={layerCount === 2 ? layer2Neurons : []}
-          {bias2}
-        />
-
-      </div>
-
-      <!-- NETWORK -->
-      <div class="bg-white border rounded-[28px] p-5 shadow-sm">
-
-        <NetworkDiagram
-          {neurons}
-          {bias}
-          outputActivation={layerCount === 2 || neuronCount > 1 ? outputActivation : neurons[0]?.act || "tanh"}
-          {layerCount}
-          layer2Neurons={layerCount === 2 ? layer2Neurons : []}
-          {bias2}
-        />
-
-      </div>
+      <NetworkDiagram
+        {neurons}
+        {bias}
+        outputActivation={layerCount === 2 || neuronCount > 1 ? outputActivation : neurons[0]?.act || "tanh"}
+        {layerCount}
+        layer2Neurons={layerCount === 2 ? layer2Neurons : []}
+        {bias2}
+      />
 
     </div>
 

@@ -1,0 +1,136 @@
+.nn-playground {
+  --ink: #191c20;
+  --muted: #535b65;
+  --edge: #c8cbd0;
+  --tint: #f6f7f8;
+  --orange: #f27d26;
+  --accent: #a64409;
+  --gutter: clamp(.875rem, 1.5vw, 1.35rem);
+  container-type: inline-size;
+  max-width: 92rem;
+  margin-inline: auto;
+  padding: clamp(.5rem, 1.45vw, 1.5rem) clamp(.375rem, 1.25vw, 1.5rem) 2rem;
+  color: var(--ink);
+  font-size: .9375rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.nn-playground .pg-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: var(--gutter);
+}
+.nn-playground .pg-intro { flex: 1 1 25rem; min-width: 0; }
+.nn-playground h1 {
+  font-size: clamp(1.45rem, 3.3cqw, 1.95rem);
+  line-height: 1.16;
+  font-weight: 720;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.nn-playground .pg-intro p {
+  color: var(--muted);
+  margin-top: .4rem;
+  text-wrap: pretty;
+}
+.nn-playground .pg-status {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  flex-wrap: wrap;
+}
+.nn-playground .pg-status div { display: grid; }
+.nn-playground .pg-status dt { font-size: .8125rem; color: var(--muted); font-weight: 600; }
+.nn-playground .pg-status dd { font-size: 1.25rem; font-weight: 720; line-height: 1.3; }
+.nn-playground .pg-accent { color: var(--accent); }
+.nn-playground .pg-card {
+  min-width: 0;
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 1rem;
+  box-shadow: 0 2px 4px rgb(25 28 32 / .045);
+}
+.nn-playground .pg-title {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: -.012em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+.nn-playground .pg-title > svg { color: var(--accent); flex-shrink: 0; }
+.nn-playground .pg-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  flex-wrap: wrap;
+  padding: .9rem var(--gutter);
+  border-bottom: 1px solid #dddfe3;
+}
+.nn-playground .pg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  font-size: .9rem;
+  line-height: 1.25;
+  font-weight: 650;
+  color: var(--ink);
+  background: white;
+  border: 1px solid #b9bdc4;
+  padding: .6rem .78rem;
+  border-radius: .7rem;
+  min-height: 2.55rem;
+  cursor: pointer;
+  transition: background-color .15s, border-color .15s;
+}
+.nn-playground .pg-btn:enabled:hover { border-color: var(--ink); background: var(--tint); }
+.nn-playground .pg-btn[aria-pressed="true"],
+.nn-playground .pg-btn[aria-pressed="true"]:hover { background: var(--ink); border-color: var(--ink); color: white; }
+.nn-playground .pg-btn.primary { border-color: #dd6b14; background: #ff913f; }
+.nn-playground .pg-btn.primary:hover { background: #fa8025; border-color: #b84e00; }
+.nn-playground .pg-btn:disabled { opacity: .42; cursor: default; }
+.nn-playground :is(button, select, input):focus-visible { outline: 3px solid #23689b; outline-offset: 3px; }
+.nn-playground .pg-actions { display: flex; gap: .5rem; }
+.nn-playground .pg-actions .pg-btn:first-child { flex: 1; }
+.nn-playground .pg-field { display: grid; gap: .6rem; min-width: 0; }
+.nn-playground .pg-label {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .35rem;
+  font-weight: 600;
+  font-size: .9375rem;
+}
+.nn-playground .pg-label output { color: var(--accent); font-weight: 700; }
+.nn-playground input[type="range"] {
+  height: 1.35rem;
+  margin: -.25rem 0;
+  min-width: 0;
+  border: 0;
+  background: linear-gradient(#373b40, #373b40) center / 100% 4px no-repeat;
+}
+.nn-playground .pg-workspace {
+  display: grid;
+  gap: var(--gutter);
+  grid-template-columns: minmax(0, 1fr);
+}
+.nn-playground .pg-workspace > * { min-width: 0; }
+@container (min-width: 44rem) {
+  .nn-playground .pg-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .4rem 1rem;
+  }
+  .nn-playground .pg-intro { display: contents; }
+  .nn-playground .pg-intro p { grid-column: 1 / -1; margin-top: 0; text-align: justify; }
+  .nn-playground .pg-status { grid-area: 1 / 2; }
+  .nn-playground .pg-workspace { grid-template-columns: clamp(16.5rem, 30cqw, 20rem) minmax(0, 1fr); }
+}

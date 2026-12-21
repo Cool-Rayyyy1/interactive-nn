@@ -12,10 +12,8 @@
 		return (value - target) ** 2;
 	}
 
-	let compare = $state(false);
 	const loss = $derived(squaredError(prediction));
 	const miss = $derived(Math.abs(prediction - target));
-	const matchingForecast = $derived(2 * target - prediction);
 
 	function selectForecast(value: number) {
 		prediction = Math.max(min, Math.min(max, Math.round(value)));
@@ -94,16 +92,6 @@
 								stroke="#b45309" stroke-dasharray="3 4" />
 							<circle cx={context.xScale(target)} cy={context.yScale(0)} r="7"
 								fill="white" stroke="#0f766e" stroke-width="2" />
-							{#if compare && miss > 0}
-								<line x1={context.xScale(matchingForecast)} x2={context.xScale(matchingForecast)}
-									y1={context.yScale(0)} y2={context.yScale(loss)}
-									stroke="#7c3aed" stroke-dasharray="3 4" />
-								<line x1={context.xScale(prediction)} x2={context.xScale(matchingForecast)}
-									y1={context.yScale(loss)} y2={context.yScale(loss)}
-									stroke="#7c3aed" stroke-dasharray="3 4" />
-								<circle cx={context.xScale(matchingForecast)} cy={context.yScale(loss)} r="5.5"
-									fill="white" stroke="#7c3aed" stroke-width="2.5" />
-							{/if}
 							<circle cx={context.xScale(prediction)} cy={context.yScale(loss)} r="10"
 								fill="#fb923c" fill-opacity="0.22" />
 							<circle cx={context.xScale(prediction)} cy={context.yScale(loss)} r="5.5"
@@ -142,55 +130,15 @@
 			</div>
 		</div>
 	</div>
-	<div class="border-t border-slate-200 bg-white px-5 py-4 text-sm leading-relaxed text-slate-700">
-		<label class="inline-flex min-h-9 cursor-pointer items-center gap-2.5 font-semibold text-violet-800">
-			<input type="checkbox" bind:checked={compare} aria-controls="loss-explanation"
-				class="size-4 shrink-0 accent-violet-700" />
-			Compare equal overestimates and underestimates
-		</label>
-		<div id="loss-explanation" class="mt-2">
-			{#if miss === 0}
-				<p><strong>Right on target.</strong> At {target} °C, the loss is zero.
-					{#if compare}
-						The two points meet here. Move one degree in either direction to compare
-						{target - 1} °C and {target + 1} °C.
-					{:else}
-						Move one degree in either direction and the loss rises to 1 °C².
-					{/if}
-				</p>
-			{:else if compare}
-				<dl class="grid gap-3 border-y border-slate-200 py-3 @min-[530px]:grid-cols-2">
-					{#each [target - miss, target + miss] as forecast}
-						<div>
-							<dt class="flex flex-wrap items-center gap-x-2 font-semibold text-slate-900">
-								<span aria-hidden="true" class="size-3 rounded-full {forecast === prediction
-									? 'bg-orange-700' : 'border-2 border-violet-600'}"></span>
-								{forecast} °C is {miss} °C too {forecast < target ? 'low' : 'high'}
-							</dt>
-							<dd class="mt-1 font-mono tabular-nums">
-								({forecast} − {target})² = ({forecast < target ? '−' : '+'}{miss})² =
-								<strong class="whitespace-nowrap text-teal-800">{squaredError(forecast)} °C²</strong>
-							</dd>
-						</div>
-					{/each}
-				</dl>
-				<p class="mt-3">
-					Both forecasts miss by {miss} °C. Squaring removes the sign of the error,
-					so the two points have the same height on the curve.
-				</p>
-				<p class="mt-1">
-					Doubling the error from 2 °C to 4 °C <strong>quadruples the loss</strong>
-					from 4 °C² to 16 °C².
-				</p>
-			{:else}
-				<p>
-					<strong>{miss} °C too {prediction > target ? 'warm' : 'cold'}.</strong>
-					Move one degree {prediction > target ? 'cooler' : 'warmer'} to reduce the loss
-					from {loss} to {(miss - 1) ** 2} °C².
-				</p>
-			{/if}
-		</div>
-	</div>
+	<p class="border-t border-slate-200 bg-white px-5 py-4 text-sm leading-relaxed text-slate-700">
+		{#if miss === 0}
+			<strong>Right on target.</strong> At {target} °C, the loss is zero.
+		{:else}
+			<strong>{miss} °C too {prediction > target ? 'warm' : 'cold'}.</strong>
+			Move one degree {prediction > target ? 'cooler' : 'warmer'} to reduce the loss
+			from {loss} to {(miss - 1) ** 2} °C².
+		{/if}
+	</p>
 </figure>
 
 <style>

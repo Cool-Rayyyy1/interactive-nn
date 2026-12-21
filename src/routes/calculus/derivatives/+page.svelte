@@ -19,23 +19,20 @@
 </svelte:head>
 
 <article class="math-lesson">
-	<h1>Measuring a small change</h1>
+	<h1>Derivatives</h1>
 	<p class="lesson-lead">
-		A neuron predicts 4 when the target is 6. To improve its next prediction, we need to know
-		how much a small change to its weight would affect the loss. A derivative gives us that
-		rate of change at the current weight.
+		A derivative measures how quickly one quantity changes as another varies.
+		For a neuron, it tells us how sensitive the prediction is to a small change in an input
+		or a weight.
 	</p>
 
 	<section>
-		<h2>Which quantity are we changing?</h2>
+		<h2>Changing the input or the weight</h2>
 		<p>
-			Our neuron multiplies a data input <var>x</var> by a weight <var>w</var> to give a prediction
-			<strong>ŷ = wx</strong>. Its bias is zero. With <var>x</var> = 2 and <var>w</var> = 2,
-			it predicts 4. Increasing the weight to 2.5 brings the prediction up to 5.
-		</p>
-		<p>
-			At this point, what would another small change do? We can change the example we feed the neuron,
-			or we can change the weight it uses to make its prediction.
+			Consider a neuron that multiplies its input <var>x</var> by a weight <var>w</var>
+			to make a prediction, <strong>ŷ = wx</strong>. With <var>x</var> = 2 and
+			<var>w</var> = 2.5, the prediction is 5. In the example below, increase one quantity
+			by 0.1 while keeping the other fixed.
 		</p>
 
 		<figure class="lesson-figure" id="derivative-example">
@@ -87,18 +84,30 @@
 	<section>
 		<h2>Which derivative helps us train?</h2>
 		<p>
-			Training keeps the example fixed at <strong>x = 2</strong> and its target at <strong>y = 6</strong>.
+			Suppose the target for the input <strong>x = 2</strong> is <strong>y = 6</strong>.
 			Now the quantity we vary is the <strong>weight</strong>, and the quantity we want to reduce
 			is the <strong>loss</strong>. For this example the loss is <strong>L = ½(ŷ − 6)²</strong>.
 		</p>
 		<div class="calculation">
-			<p>At <var>w</var> = 2.5, the prediction is 5 and the loss is ½(5 − 6)² = 0.5.</p>
-			<p class="equation">dL/dw = (ŷ − 6) × x = (5 − 6) × 2 = <strong>−2</strong></p>
+			<p>At <var>w</var> = 2.5, the prediction is ŷ = 2.5 × 2 = 5 and the loss is ½(5 − 6)² = 0.5.</p>
 			<p>
-				The first factor, −1, tells us how the loss responds to the prediction. The second, 2, tells us
-				how the prediction responds to the weight. Multiplying them gives the loss change per unit
-				of weight at this point.
+				Changing <var>w</var> changes the prediction <strong>ŷ</strong>, which in turn changes
+				the loss <strong>L</strong>. The <strong>chain rule</strong> combines these two rates of change.
 			</p>
+			<p class="equation">dL/dw = (dL/dŷ) × (dŷ/dw)</p>
+			<p>
+				<strong>How does the loss depend on the prediction?</strong>
+				Differentiating the square in ½(ŷ − 6)² brings down a factor of 2, which cancels
+				the ½. The derivative of ŷ − 6 with respect to ŷ is 1.
+			</p>
+			<p class="equation">dL/dŷ = ½ × 2(ŷ − 6) × 1 = ŷ − 6 = −1</p>
+			<p>
+				<strong>How does the prediction depend on the weight?</strong>
+				In ŷ = wx, the input x stays fixed. The derivative of wx with respect to w is therefore x.
+			</p>
+			<p class="equation">dŷ/dw = x = 2</p>
+			<p>Multiplying the two derivatives gives the slope of the loss curve at w = 2.5.</p>
+			<p class="equation">dL/dw = (ŷ − 6) × x = (5 − 6) × 2 = <strong>−2</strong></p>
 		</div>
 		<p>
 			The negative sign tells us that a small <strong>increase</strong> in the weight lowers the loss.

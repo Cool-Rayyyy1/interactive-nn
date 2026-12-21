@@ -48,8 +48,8 @@ let {
       if (!entries || entries.length === 0) return;
       const { width, height } = entries[0].contentRect;
       dims = {
-        width: Math.max(width, 280),
-        height: Math.max(height, 280),
+        width: Math.max(1, Math.round(width)),
+        height: Math.max(1, Math.round(height)),
       };
     });
     observer.observe(containerRef);
@@ -66,7 +66,7 @@ let {
     // Clear Canvas
     ctx.clearRect(0, 0, dims.width, dims.height);
 
-    const centerX = dims.width / 2 - 34;
+    const centerX = dims.width / 2 - Math.min(34, Math.max(0, (dims.width - 280) / 3));
     const centerY = dims.height / 2 + 2;
 
     // Define Grid points [-5, 5]
@@ -249,7 +249,10 @@ let {
     });
 
     // 5. Draw labels
-    ctx.font = `10px ${getComputedStyle(canvas).fontFamily}`;
+    ctx.font = `600 13px ${getComputedStyle(canvas).fontFamily}`;
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
     const drawLabel3D = (text: string, x: number, y: number, z: number, color: string) => {
       const cosY = Math.cos(yaw);
       const sinY = Math.sin(yaw);
@@ -264,18 +267,23 @@ let {
       const px = centerX + xRot1 * effectiveZoom * pScale;
       const py = centerY - yRot2 * effectiveZoom * pScale;
 
+      if (px < 0 || px > dims.width || py < 0 || py > dims.height) return;
+      const margin = ctx.measureText(text).width / 2 + 4;
+      const labelX = Math.max(margin, Math.min(dims.width - margin, px));
+      const labelY = Math.max(12, Math.min(dims.height - 12, py));
       ctx.fillStyle = color;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(text, px, py);
+      ctx.strokeText(text, labelX, labelY);
+      ctx.fillText(text, labelX, labelY);
     };
 
     drawLabel3D("x₁ [+5]", 5.8, 0, 0, "#141414");
     drawLabel3D("x₁ [-5]", -5.8, 0, 0, "#141414");
     drawLabel3D("x₂ [+5]", 0, 5.8, 0, "#141414");
     drawLabel3D("x₂ [-5]", 0, -5.8, 0, "#141414");
-    drawLabel3D("y [+]", 0, 0, 3.2, "#F27D26");
-    drawLabel3D("y [-]", 0, 0, -3.2, "#F27D26");
+    drawLabel3D("y [+]", 0, 0, 3.2, "#ae4e0a");
+    drawLabel3D("y [-]", 0, 0, -3.2, "#ae4e0a");
   });
 
   // Event Handlers for rotation / zoom
@@ -331,61 +339,19 @@ let {
   }
 </script>
 
-<div class="relative flex flex-col justify-between items-stretch grow p-0 group select-none text-[#141414]">
-  <!-- Top Left Badge -->
-  <div class="absolute top-4 left-4 z-10 pointer-events-none">
-
-    <span
-      class="
-        flex
-        items-center
-        gap-2
-        text-[10px]
-        font-bold
-        tracking-widest
-        bg-[#f5f5f5]
-        text-[#141414]
-        px-4
-        py-2
-        border
-        border-black/30
-        rounded-2xl
-      "
-    >
-      <Rotate3d class="w-3.5 h-3.5 text-[#F27D26]" />
+<div class="@container relative flex flex-col justify-between items-stretch grow p-0 group select-none text-[#141414]">
+  <div class="pointer-events-none absolute inset-x-3 top-4 z-10 flex flex-wrap items-center justify-between gap-2 text-xs font-bold @min-[21rem]:text-sm">
+    <span class="flex items-center gap-1.5 rounded-2xl border border-black/30 bg-[#f5f5f5] px-2 py-2 @min-[21rem]:px-4">
+      <Rotate3d class="size-4 text-[#F27D26]" />
       3D Surface Plot
     </span>
-
-  </div>
-
-  <!-- Top Right Controls -->
-  <div class="absolute top-4 right-4 z-10 flex gap-2">
-
     <button
       onclick={resetView}
-      class="
-        text-[10px]
-        text-[#141414]
-        bg-white
-        border
-        border-black/30
-        rounded-2xl
-        px-4
-        py-2
-        font-bold
-        cursor-pointer
-        transition
-        duration-200
-        hover:bg-[#F27D26]
-        hover:text-white
-        hover:scale-[1.02]
-        active:scale-[0.98]
-      "
+      class="pointer-events-auto cursor-pointer rounded-2xl border border-black/30 bg-white px-2 py-2 transition duration-200 hover:scale-[1.02] hover:bg-[#F27D26] hover:text-white active:scale-[0.98] @min-[21rem]:px-4"
       title="Reset View Rotation"
     >
       Reset View
     </button>
-
   </div>
 
   <!-- Canvas Area -->
@@ -404,11 +370,8 @@ let {
       border
       border-black/30
       rounded-[28px]
-      overflow-hidden p-0
       mt-1
-      mx-2
       mb-2
-      right-2
     "
     style="cursor: {canRotate ? 'move' : 'default'};"
   >
@@ -424,7 +387,7 @@ let {
       ontouchstart={handleTouchStart}
       ontouchmove={handleTouchMove}
       ontouchend={handleTouchEnd}
-      class="touch-none select-none block"
+      class="absolute inset-0 block h-full w-full touch-none select-none"
       style="touch-action: {canRotate ? 'none' : 'auto'};"
     ></canvas>
 
@@ -437,7 +400,7 @@ let {
           left-1/2
           -translate-x-1/2
           bg-white
-          text-[10px]
+          text-xs @min-[21rem]:text-sm whitespace-nowrap
           text-[#141414]
           px-4
           py-2
@@ -456,69 +419,20 @@ let {
   </div>
 
   <!-- Bottom Controls -->
-  <div
-    class="
-      px-5
-      py-4
-      pb-1
-      pt-6
-      border-t mt-auto top-4
-      border-black/30
-      flex
-      items-center
-      justify-between
-      gap-4
-      text-xs
-    "
-  >
-
-    <span
-      class="
-        text-[10px]
-        font-black
-        whitespace-nowrap
-        tracking-widest
-        text-[#141414]/70
-      "
-    >
+  <div class="grid grid-cols-[1fr_auto] items-center gap-3 border-t border-black/30 pt-4 pb-2 text-sm @min-[22rem]:grid-cols-[auto_minmax(0,1fr)_auto]">
+    <label for="perspective-scale" class="font-bold tracking-wide text-[#141414]/80">
       Perspective Scale
-    </span>
-
+    </label>
     <input
+      id="perspective-scale"
       type="range"
       min="20"
       max="90"
       bind:value={zoom}
-      class="
-        w-full
-        h-2
-        rounded-full
-        bg-[#f5f5f5]
-        border
-        border-black/30
-        appearance-none
-        cursor-ew-resize
-        accent-[#F27D26]
-        outline-none
-      "
+      class="order-last col-span-full min-w-0 cursor-ew-resize accent-[#F27D26] @min-[22rem]:order-none @min-[22rem]:col-span-1"
     />
-
-    <span
-      class="
-        text-[10px]
-        text-[#141414]
-        font-bold
-        bg-[#f5f5f5]
-        px-3
-        py-1.5
-        border
-        border-black/30
-        rounded-xl
-      "
-    >
+    <span class="rounded-xl border border-black/30 bg-[#f5f5f5] px-3 py-1.5 font-bold tabular-nums">
       {effectiveZoom.toFixed(0)}px
     </span>
-
   </div>
-
 </div>

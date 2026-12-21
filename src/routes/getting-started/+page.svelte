@@ -20,8 +20,7 @@
 	<section>
 		<h2 id="what-is-a-neural-network">What is a Neural Network?</h2>
 		<p class="lesson-lead">
-			A neural network learns a mapping from inputs to predictions using training data.
-			This mapping can approximate a complex function.
+			A neural network learns from training data to map inputs to predictions, even when the relationship is complex.
 		</p>
 		<p>
 			For example, a weather model might use readings from the past few weeks to predict
@@ -30,6 +29,7 @@
 			network produces a prediction.
 		</p>
 		<p>
+			A neural network consists of interconnected neurons.
 			Each connection has an adjustable <strong>weight</strong>. To see what a weight does,
 			start with a single neuron you can follow by hand. You can also build a larger
 			<a href={interactiveVisualization.network.url}>neural network</a> in Interactive Visualization.
@@ -47,7 +47,7 @@
 		<div class="equation"><Equation latex={weighted_sum} displayMode /></div>
 		<p>
 			The ordinary inputs start at <strong>x₁</strong>. We reserve <strong>x₀ = 1</strong>
-			for the bias. Its weight is <strong>w₀ = b</strong>, so the product w₀x₀ adds exactly
+			for the bias. The weight on x₀ is <strong>w₀ = b</strong>, so the product w₀x₀ adds exactly
 			<i>b</i> to the sum. The neuron outputs 1 when <strong>z &gt; 0</strong> and 0 otherwise.
 		</p>
 
@@ -56,25 +56,33 @@
 		<details id="perceptron-example">
 			<summary>Work through the three-input example</summary>
 			<p>
-				Reset the diagram to start with (x₁, x₂, x₃) = (0, 1, 1), weights
-				(w₁, w₂, w₃) = (1.5, 0, 3), and bias b = 0. Each input is either 0 or 1,
-				but a weight can be any real number.
+				Click <strong>Reset</strong> in the <a href="#perceptron-diagram">three-input perceptron above</a>.
+				This sets the inputs to (x₁, x₂, x₃) = (0, 1, 1) and the bias to b = 0.
+				Each input is either 0 or 1. Weights can be any real numbers, but in this example
+				they stay fixed at (w₁, w₂, w₃) = (1.5, 0, 3).
 			</p>
 			<p>
-				Multiply each input by its weight, then add the bias. The first input is off.
-				The second is on, but its weight is zero. Only the third contributes to the sum.
+				Follow the three rows under <strong>Inputs × weights</strong>.
+				The first row contributes 0 because x₁ is off. The second also contributes 0
+				because w₂ = 0, even though x₂ is on. Only x₃ contributes to the weighted sum,
+				adding 1 × 3 = 3. Add the bias to get z.
 			</p>
 			<div class="equation calculation"><Equation latex={weighted_sum_example} displayMode /></div>
+			<p>The <strong>Step</strong> function uses z to determine the output.</p>
 			<div class="equation"><Equation latex={binary_step} displayMode /></div>
 			<p>
-				Since 3 is positive, the output is 1. Turn x₃ off and the sum drops to zero,
-				so the output becomes 0. Turn x₃ back on and move the bias to −3.
-				Now z = 3 − 3 = 0. Changing only the bias has flipped the output from 1 to 0.
+				Since z = 3 is positive, the output is 1. Click <strong>x₃</strong> to turn it off.
+				The weighted sum drops to 0, so the output becomes 0.
+				Click <strong>x₃</strong> again to turn it back on and restore the output to 1.
+			</p>
+			<p>
+				Now leave the inputs unchanged and drag the <strong>Bias b</strong> slider from 0 to −3.
+				The weighted sum stays at 3, but z = 3 − 3 = 0, so the output switches from 1 to 0.
 			</p>
 		</details>
 
 		<details>
-			<summary>Apply a threshold to a rain forecast</summary>
+			<summary>A simple model for rain forecast</summary>
 			<p>
 				Each input records whether it rained on one of the past seven days, from Monday (x₁)
 				to Sunday (x₇). More recent days carry larger weights. This example predicts rain if
@@ -87,8 +95,9 @@
 			</p>
 			<WeatherPerceptron />
 			<p>
-				Turn on Thursday. Its weight of 0.4 brings the sum to exactly 1, so z = 0.
-				Now turn on Friday as well. Can you explain why the forecast changes only on the second click?
+				In the rain model above, click <strong>Thu</strong> to mark Thursday as rainy.
+				Thursday’s weight of 0.4 brings the weighted sum to exactly 1, so z = 0.
+				Now click <strong>Fri</strong>. Why does the forecast change only when you add Friday?
 			</p>
 		</details>
 	</section>
@@ -153,12 +162,6 @@
 
 		<LossExplorer />
 
-		<h3>Does it matter which way the prediction is off?</h3>
-		<p>
-			Set the forecast to 22 °C and turn on the comparison. A forecast of 18 °C is just as
-			far from 20 °C, so both have a squared error of 4 °C². Now move from 22 °C to 24 °C.
-			What happens to the loss when the error doubles?
-		</p>
 		<p>
 			Each point on the curve scores one forecast. Averaging the squared errors across many
 			training examples gives the <strong>mean squared error (MSE)</strong>. This tells us how

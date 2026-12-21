@@ -62,8 +62,7 @@
 		<span class="wire" aria-hidden="true"></span>
 
 		<div class="activation node">
-			<span class="label">Activation function</span>
-			<strong>Binary step</strong>
+			<strong>Step</strong>
 			<div class="plot" aria-hidden="true">
 				<div class="plot-inner">
 					<span class="vertical-axis"></span><span class="horizontal-axis"></span>

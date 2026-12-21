@@ -65,6 +65,13 @@ export const NEURON_NOTATION: Record<string, string> = {
   'o0': 'N_{31}'
 };
 
+const deltaLabel = (id: string) => ACTIVATION_NOTATION[id].replace('a_', '\\delta_');
+const factor = (value: number, digits: number) => {
+  const rounded = value.toFixed(digits);
+  return value < 0 ? '(' + rounded + ')' : rounded;
+};
+export const phaseLengths = { forward: 6, backward: 5, update: 15 } as const;
+
 export class NeuralNetworkModel {
   // Svelte 5 state properties using runes
   weights = $state<Record<string, number>>({ ...INITIAL_WEIGHTS });
@@ -79,7 +86,7 @@ export class NeuralNetworkModel {
   numericMath = $state<string | null>(null);
   history = $state<HistoryItem[]>([]);
   epoch = $state<number>(0);
-  stepHistory = $state<NetworkState[]>([]);
+  stepHistory = $state<(NetworkState & { previousHistory?: HistoryItem[] })[]>([]);
   isTraining = $state<boolean>(false);
 
   // Configuration parameters
@@ -107,32 +114,44 @@ export class NeuralNetworkModel {
   // Update dynamic values
   updateConfig(learningRate: number, target: number, maxEpoch: number, activationType: ActivationType, x1: number, x2: number) {
     this.learningRate = learningRate;
-    this.target = target;
     this.maxEpoch = maxEpoch;
+    if (this.target === target && this.activationType === activationType && this.x1 === x1 && this.x2 === x2) return;
+
+    // A new training example needs a fresh forward pass with a consistent set of weights.
+    while (this.step !== 'idle' && this.stepHistory.length) this.handlePrevStep();
+    this.target = target;
     this.activationType = activationType;
-    if (this.x1 !== x1 || this.x2 !== x2) {
-      this.x1 = x1;
-      this.x2 = x2;
-      if (this.step === 'idle' && !this.isTraining) {
-        this.neuronValues['i0'].val = x1;
-        this.neuronValues['i0'].raw = x1;
-        this.neuronValues['i1'].val = x2;
-        this.neuronValues['i1'].raw = x2;
-      }
-    }
+    this.x1 = x1;
+    this.x2 = x2;
+    this.clearPass();
+    this.stepHistory = [];
+  }
+
+  private clearPass() {
+    this.neuronValues = {
+      ...INITIAL_NEURON_VALUES,
+      i0: { val: this.x1, raw: this.x1, error: 0 },
+      i1: { val: this.x2, raw: this.x2, error: 0 }
+    };
+    this.gradients = { weights: {}, biases: {} };
+    this.activeElement = null;
+    this.mathDetails = null;
+    this.symbolicMath = null;
+    this.numericMath = null;
+    this.subStep = 0;
   }
 
   forwardStep(index: number) {
     const targets = ['h1_0', 'h1_1', 'h2_0', 'h2_1', 'o0'];
-    
+
     if (index === 5) {
-      // MSE Calculation Step
+      // Squared error for this example
       const pred = this.neuronValues['o0'].val;
       const loss = Math.pow(this.target - pred, 2);
       this.activeElement = 'o0';
-      this.symbolicMath = `L = (y - \\hat{y})^2`;
-      this.numericMath = `L = (${this.target.toFixed(2)} - ${pred.toFixed(3)})^2 = ${loss.toFixed(4)}`;
-      this.mathDetails = `MSE Loss = (Target - Pred)² = (${this.target.toFixed(2)} - ${pred.toFixed(3)})² = ${loss.toFixed(4)}`;
+      this.symbolicMath = `L = (\\hat{y} - y)^2`;
+      this.numericMath = `L = (${pred.toFixed(5)} - ${this.target.toFixed(2)})^2 \\approx ${loss.toFixed(6)}`;
+      this.mathDetails = 'The loss is the squared difference between the prediction and the target.';
       return;
     }
 
@@ -140,12 +159,11 @@ export class NeuralNetworkModel {
     if (!targetId) return;
 
     this.activeElement = targetId;
-    
+
     let sum = this.biases[targetId];
-    let bKey = BIAS_NOTATION[targetId];
-    let mathStr = `${this.biases[targetId].toFixed(2)}`;
-    let numericStr = `${this.biases[targetId].toFixed(2)}`;
-    
+    const bKey = BIAS_NOTATION[targetId];
+    let numericStr = this.biases[targetId].toFixed(4);
+
     let prevLayer: string[] = [];
     if (targetId.startsWith('h1')) prevLayer = ['i0', 'i1'];
     else if (targetId.startsWith('h2')) prevLayer = ['h1_0', 'h1_1'];
@@ -157,105 +175,94 @@ export class NeuralNetworkModel {
       const w = this.weights[wKey];
       const v = this.neuronValues[prevId].val;
       sum += v * w;
-      mathStr += ` + (${v.toFixed(2)} \\cdot ${w.toFixed(2)})`;
-      numericStr += ` + (${v.toFixed(2)} \\cdot ${w.toFixed(2)})`;
+      numericStr += ` + (${w.toFixed(4)} \\cdot ${factor(v, 4)})`;
       summationSymbolic += ` + (${WEIGHT_NOTATION[wKey]} \\cdot ${ACTIVATION_NOTATION[prevId]})`;
     });
 
     const activeVal = this.activationType === 'sigmoid' ? math.sigmoid(sum) : this.activationType === 'tanh' ? math.tanh(sum) : math.relu(sum);
-    
+
     this.neuronValues[targetId] = {
       raw: sum,
       val: activeVal,
       error: this.neuronValues[targetId].error
     };
-    
-    const targetLabel = ACTIVATION_NOTATION[targetId];
+
+    const targetLabel = targetId === 'o0' ? '\\hat y' : ACTIVATION_NOTATION[targetId];
     const funcName = this.activationType === 'sigmoid' ? '\\sigma' : this.activationType === 'tanh' ? '\\tanh' : '\\text{ReLU}';
     this.symbolicMath = `${targetLabel} = ${funcName}(${summationSymbolic})`;
-    this.numericMath = `${targetLabel} = ${funcName}(${numericStr}) = ${activeVal.toFixed(3)}`;
-    this.mathDetails = `Σ = ${mathStr} = ${sum.toFixed(3)}\na = f(Σ) = ${activeVal.toFixed(3)}`;
+    this.numericMath = `${targetLabel} \\approx ${funcName}(${numericStr}) \\approx ${activeVal.toFixed(5)}`;
+    this.mathDetails = `The weighted sum plus bias is ${sum.toFixed(4)}.`;
   }
 
   backwardStep(index: number) {
-    const targets = ['h2_0', 'h2_1', 'h1_0', 'h1_1'];
-    const targetId = targets[index];
-    if (!targetId) return;
+    // δ at a neuron is the derivative of loss with respect to its pre-activation z.
+    const targets = ['o0', 'h2_0', 'h2_1', 'h1_0', 'h1_1'];
+    const id = targets[index];
+    if (!id) return;
+    const z = this.neuronValues[id].raw;
+    const slope = this.activationType === 'sigmoid' ? math.sigmoidDeriv(z)
+      : this.activationType === 'tanh' ? math.tanhDeriv(z) : math.reluDeriv(z);
+    const zLabel = ACTIVATION_NOTATION[id].replace('a_', 'z_');
+    const label = deltaLabel(id);
+    const derivative = this.activationType === 'sigmoid' ? "\\sigma'" :
+      this.activationType === 'tanh' ? "\\tanh'" : "\\operatorname{ReLU}'";
 
-    this.activeElement = targetId;
-    const z = this.neuronValues[targetId].raw;
-    const sDeriv = this.activationType === 'sigmoid' ? math.sigmoidDeriv(z) : this.activationType === 'tanh' ? math.tanhDeriv(z) : math.reluDeriv(z);
-    
-    let nextLayer: string[] = [];
-    if (targetId.startsWith('h2')) nextLayer = ['o0'];
-    else if (targetId.startsWith('h1')) nextLayer = ['h2_0', 'h2_1'];
+    let upstream: number;
+    let symbolic: string;
+    let numeric: string;
+    if (id === 'o0') {
+      const prediction = this.neuronValues.o0.val;
+      upstream = 2 * (prediction - this.target);
+      symbolic = '2(\\hat y - y)';
+      numeric = `2(${prediction.toFixed(5)} - ${this.target.toFixed(2)})`;
+    } else {
+      const children = id.startsWith('h1') ? ['h2_0', 'h2_1'] : ['o0'];
+      upstream = children.reduce((sum, child) =>
+        sum + this.weights[`${id}-${child}`] * this.neuronValues[child].error, 0);
+      symbolic = children.map(child =>
+        `${WEIGHT_NOTATION[id + '-' + child]} ${deltaLabel(child)}`).join(' + ');
+      numeric = children.map(child =>
+        `(${this.weights[id + '-' + child].toFixed(3)} \\cdot ${factor(this.neuronValues[child].error, 5)})`
+      ).join(' + ');
+    }
 
-    let errorSum = 0;
-    let mathStr = "";
-    let numericStr = "";
-    let symbolicChain = "";
-    nextLayer.forEach((nextId, i) => {
-      const wKey = `${targetId}-${nextId}`;
-      const w = this.weights[wKey];
-      const nextErr = this.neuronValues[nextId].error;
-      errorSum += nextErr * w;
-      mathStr += (i > 0 ? " + " : "") + `(${nextErr.toFixed(4)} \\cdot ${w.toFixed(2)})`;
-      numericStr += (i > 0 ? " + " : "") + `(${nextErr.toFixed(4)} \\cdot ${w.toFixed(2)})`;
-      symbolicChain += (i > 0 ? " + " : "") + `(\\nabla_{${ACTIVATION_NOTATION[nextId]}} \\cdot ${WEIGHT_NOTATION[wKey]})`;
-    });
+    const delta = upstream * slope;
+    this.activeElement = id;
+    this.neuronValues[id].error = delta;
+    this.gradients.biases[id] = delta;
+    for (const key of Object.keys(this.weights)) {
+      const [from, to] = key.split('-');
+      if (to === id) this.gradients.weights[key] = this.neuronValues[from].val * delta;
+    }
 
-    const h_error = errorSum * sDeriv;
-    this.neuronValues[targetId].error = h_error;
-    
-    const targetLabel = ACTIVATION_NOTATION[targetId];
-    const funcNameDeriv = this.activationType === 'sigmoid' ? "\\sigma'" : this.activationType === 'tanh' ? "\\tanh'" : "\\text{ReLU}'";
-    this.symbolicMath = `\\nabla_{${targetLabel}} = (${symbolicChain}) \\cdot ${funcNameDeriv}(${targetLabel})`;
-    this.numericMath = `\\nabla_{${targetLabel}} = (${numericStr}) \\cdot ${sDeriv.toFixed(3)} = ${h_error.toFixed(4)}`;
-    this.mathDetails = `∇ = (Σ(∇_next · w)) · f'\n∇ = (${mathStr}) · ${sDeriv.toFixed(3)} = ${h_error.toFixed(4)}`;
-
-    let prevLayer: string[] = [];
-    if (targetId.startsWith('h2')) prevLayer = ['h1_0', 'h1_1'];
-    else if (targetId.startsWith('h1')) prevLayer = ['i0', 'i1'];
-
-    prevLayer.forEach(prevId => {
-      this.gradients.weights[`${prevId}-${targetId}`] = h_error * this.neuronValues[prevId].val;
-    });
-    this.gradients.biases[targetId] = h_error;
+    const sum = id.startsWith('h1');
+    this.symbolicMath = `${label} = \\frac{\\partial L}{\\partial ${zLabel}} = ${sum ? '(' + symbolic + ')' : symbolic} \\cdot ${derivative}(${zLabel})`;
+    this.numericMath = `${label} \\approx ${sum ? '(' + numeric + ')' : numeric} \\cdot ${slope.toFixed(4)} \\approx ${delta.toFixed(6)}`;
+    this.mathDetails = id === 'o0'
+      ? 'Here the loss is (ŷ − y)², so its derivative with respect to ŷ is 2(ŷ − y). The Derivatives lesson uses ½(ŷ − y)², where the ½ cancels the 2. Multiply by the slope of the output activation to get δ.'
+      : 'Add the weighted gradients from the next layer, then multiply by the local activation slope.';
   }
 
   updateStep(index: number) {
-    const weightKeys = Object.keys(this.weights);
-    const biasKeys = Object.keys(this.biases);
-    
-    if (index < weightKeys.length) {
-      const k = weightKeys[index];
-      const [fromId, toId] = k.split('-');
-      const grad = this.gradients.weights[k] || 0;
-      const error = this.neuronValues[toId].error;
-      const input = this.neuronValues[fromId].val;
-      
-      const oldW = this.weights[k];
-      this.weights[k] -= this.learningRate * grad;
-      this.activeElement = k;
-      const wNotation = WEIGHT_NOTATION[k];
-      this.symbolicMath = `${wNotation}^{(new)} = ${wNotation}^{(old)} - \\eta \\cdot \\nabla_{${wNotation}}`;
-      this.numericMath = `${wNotation} = ${oldW.toFixed(3)} - (${this.learningRate.toFixed(2)} \\cdot ${grad.toFixed(4)}) = ${this.weights[k].toFixed(3)}`;
-      this.mathDetails = `Update: Weight\n∇_w = ∇_out · a_in\n∇_w = ${error.toFixed(4)} · ${input.toFixed(3)} = ${grad.toFixed(4)}\nw_new = w_old - (η · ∇_w)\nw_new = ${oldW.toFixed(3)} - (${this.learningRate.toFixed(2)} · ${grad.toFixed(4)}) = ${this.weights[k].toFixed(3)}`;
-    } else {
-      const bIdx = index - weightKeys.length;
-      const k = biasKeys[bIdx];
-      if (!k) return;
-      const grad = this.gradients.biases[k] || 0;
-      const error = this.neuronValues[k].error;
-      
-      const oldB = this.biases[k];
-      this.biases[k] -= this.learningRate * grad;
-      this.activeElement = k;
-      const bNotation = BIAS_NOTATION[k];
-      this.symbolicMath = `${bNotation}^{(new)} = ${bNotation}^{(old)} - \\eta \\cdot \\nabla_{${bNotation}}`;
-      this.numericMath = `${bNotation} = ${oldB.toFixed(3)} - (${this.learningRate.toFixed(2)} \\cdot ${grad.toFixed(4)}) = ${this.biases[k].toFixed(3)}`;
-      this.mathDetails = `Update: Bias\n∇_b = ∇_out\n∇_b = ${error.toFixed(4)}\nb_new = b_old - (η · ∇_b)\nb_new = ${oldB.toFixed(3)} - (${this.learningRate.toFixed(2)} · ${grad.toFixed(4)}) = ${this.biases[k].toFixed(3)}`;
-    }
+    const weights = Object.keys(this.weights);
+    const isWeight = index < weights.length;
+    const key = isWeight ? weights[index] : Object.keys(this.biases)[index - weights.length];
+    if (!key) return;
+    const [from, to] = isWeight ? key.split('-') : ['', key];
+    const parameters = isWeight ? this.weights : this.biases;
+    const symbol = isWeight ? WEIGHT_NOTATION[key] : BIAS_NOTATION[key];
+    const grad = isWeight ? this.gradients.weights[key] : this.gradients.biases[key];
+    const previous = parameters[key];
+    parameters[key] = previous - this.learningRate * grad;
+    this.activeElement = key;
+
+    const incoming = isWeight ? `${ACTIVATION_NOTATION[from]} \\cdot ` : '';
+    const partial = `\\frac{\\partial L}{\\partial ${symbol}}`;
+    this.symbolicMath = `${partial} = ${incoming}${deltaLabel(to)},\\quad ${symbol}^{\\rm new} = ${symbol} - \\eta \\cdot ${partial}`;
+    this.numericMath = `${symbol}^{\\rm new} \\approx ${previous.toFixed(5)} - (${this.learningRate.toFixed(2)} \\cdot ${factor(grad, 6)}) \\approx ${parameters[key].toFixed(6)}`;
+    this.mathDetails = isWeight
+      ? 'The weight gradient is the incoming activation times the receiving neuron’s gradient.'
+      : 'The bias adds directly to the weighted sum, so its gradient equals the neuron’s gradient.';
   }
 
   handleStep() {
@@ -270,34 +277,26 @@ export class NeuralNetworkModel {
       mathDetails: this.mathDetails,
       symbolicMath: this.symbolicMath,
       numericMath: this.numericMath,
-      epoch: this.epoch
+      epoch: this.epoch,
+      previousHistory: this.step === 'update' && this.subStep === phaseLengths.update - 1 ? [...this.history] : undefined
     });
 
     if (this.step === 'idle') {
+      this.clearPass();
       this.step = 'forward';
       this.subStep = 0;
       this.forwardStep(0);
     } else if (this.step === 'forward') {
-      if (this.subStep < 5) {
+      if (this.subStep < phaseLengths.forward - 1) {
         this.subStep += 1;
         this.forwardStep(this.subStep);
       } else {
-        const o0_val = this.neuronValues['o0'].val;
-        const loss = Math.pow(this.target - o0_val, 2);
-        const o0_error = loss;
-        
-        this.neuronValues.o0.error = o0_error;
-        ['h2_0', 'h2_1'].forEach(hId => {
-          this.gradients.weights[`${hId}-o0`] = o0_error * this.neuronValues[hId].val;
-        });
-        this.gradients.biases['o0'] = o0_error;
-
         this.step = 'backward';
         this.subStep = 0;
         this.backwardStep(0);
       }
     } else if (this.step === 'backward') {
-      if (this.subStep < 3) {
+      if (this.subStep < phaseLengths.backward - 1) {
         this.subStep += 1;
         this.backwardStep(this.subStep);
       } else {
@@ -306,7 +305,7 @@ export class NeuralNetworkModel {
         this.updateStep(0);
       }
     } else if (this.step === 'update') {
-      if (this.subStep < 14) {
+      if (this.subStep < phaseLengths.update - 1) {
         this.subStep += 1;
         this.updateStep(this.subStep);
       } else {
@@ -335,24 +334,16 @@ export class NeuralNetworkModel {
     this.symbolicMath = prevState.symbolicMath;
     this.numericMath = prevState.numericMath;
     this.epoch = prevState.epoch;
+    if (prevState.previousHistory) this.history = prevState.previousHistory;
   }
 
   reset() {
     this.weights = { ...INITIAL_WEIGHTS };
     this.biases = { ...INITIAL_BIASES };
-    this.neuronValues = {
-      ...INITIAL_NEURON_VALUES,
-      'i0': { val: this.x1, raw: this.x1, error: 0 },
-      'i1': { val: this.x2, raw: this.x2, error: 0 },
-    };
+    this.clearPass();
     this.history = [];
     this.epoch = 0;
     this.step = 'idle';
-    this.subStep = 0;
-    this.activeElement = null;
-    this.mathDetails = null;
-    this.symbolicMath = null;
-    this.numericMath = null;
     this.stepHistory = [];
     this.isTraining = false;
     this.stopTrainingLoop();

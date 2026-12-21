@@ -27,13 +27,25 @@
 <article class="math-lesson">
 	<header>
 		<h1>Motivation</h1>
-		<p class="lesson-lead">A neuron predicts 4 when the correct answer is 6. How should its weight change so the next prediction is closer?</p>
+		<p class="lesson-lead">
+			The loss tells us how far a prediction is from its target. The slope of the loss
+			curve tells us whether to increase or decrease a weight to improve the prediction.
+		</p>
 	</header>
 
 	<section>
-		<h2>What changes when a weight moves?</h2>
-		<p>Give a neuron one input, <strong>x = 2</strong>, and a target, <strong>y = 6</strong>. Keep both fixed. With zero bias and a linear output, the neuron makes its prediction by multiplying the input by its weight. A weight of 2 gives <strong>ŷ = 2 × 2 = 4</strong>.</p>
-		<p>To score this prediction, take half the squared difference from the target. The <strong>loss</strong> is <span class="math-expression">L = ½(ŷ − 6)²</span>. A miss of 2 gives a loss of 2, and hitting the target gives a loss of zero.</p>
+		<h2>How one weight affects the prediction</h2>
+		<p>
+			Consider a single neuron with one input, <strong>x = 2</strong>, and a target value of
+			<strong>y = 6</strong>. With a linear output and zero bias, the prediction is
+			<strong>ŷ = wx</strong>. When the weight is 2, the neuron predicts 2 × 2 = 4,
+			which is 2 below the target.
+		</p>
+		<p>
+			For this example, we define the <strong>loss</strong> as half the squared error,
+			<span class="math-expression">L = ½(ŷ − 6)²</span>. The initial loss is ½(4 − 6)² = 2.
+			As the prediction approaches 6, the loss approaches zero.
+		</p>
 
 		<figure class="lesson-figure" id="motivation-weight-figure">
 			<figcaption>

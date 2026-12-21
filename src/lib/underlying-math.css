@@ -8,6 +8,9 @@
   font-size: 1.0625rem;
   line-height: 1.6;
 }
+.math-lesson:not(.welcome) {
+  container: lesson / inline-size;
+}
 .math-lesson h1,
 .math-lesson h2 {
   color: #172e3d;
@@ -30,16 +33,20 @@
 }
 .math-lesson :where(p:not(.not-prose *)) {
   margin: .65em 0;
-  max-width: 70ch;
   color: #374d5b;
   text-wrap: pretty;
 }
 .math-lesson .lesson-lead {
   margin-block: 0 1.15rem;
-  max-width: 63ch;
   color: #2b4555;
   font-size: clamp(1.12rem, 1rem + .5vw, 1.32rem);
   line-height: 1.5;
+}
+@container lesson (min-width: 36rem) {
+  .math-lesson :where(p:not(.not-prose *, .lesson-figure *, .equation, .takeaway)),
+  .math-lesson > section > ol > li {
+    text-align: justify;
+  }
 }
 .math-lesson :where(a) {
   color: #0b655e;

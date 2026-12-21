@@ -34,11 +34,35 @@
 
 <article class="math-lesson" id="gradient-descent">
 	<h1>Gradient Descent</h1>
-	<p class="lesson-lead">A delivery estimate is consistently too short. How much time should the model add to its next prediction? Gradient descent uses the slope of the loss to choose an adjustment.</p>
+	<p class="lesson-lead">
+		Gradient descent is a method for reducing loss by adjusting a model’s weights.
+		At each step, it moves the weights in the direction opposite to the gradient.
+		The learning rate controls the size of the step.
+	</p>
 
-	<h2>Read the loss like a hillside</h2>
-	<p>Training a neural network means adjusting its weights to reduce a <strong>loss</strong> that scores its predictions. In mathematics this is called <strong>optimization</strong>. Imagine standing on a hillside. Your height is the current loss. The gradient points uphill, in the direction of steepest local increase. Gradient descent takes a step in the opposite direction, then measures the slope again.</p>
-	<p>Suppose a route planner predicts <strong>20 minutes</strong> for two deliveries. They actually take <strong>24 and 26 minutes</strong>. Give the model one adjustable parameter, <i>w</i>, the number of minutes it adds to every estimate. Its prediction is <strong>20 + w</strong>. With <i>w</i> = 1, it predicts 21 minutes. The two squared errors are 9 and 25, giving an average loss of 17 minutes².</p>
+	<h2>How the gradient guides an update</h2>
+	<p>
+		The loss measures the error in the current predictions. To reduce that error, we need
+		to know how the loss would change if we adjusted each parameter. The <strong>gradient</strong>
+		collects these rates of change, one for each parameter. It points in the direction of
+		steepest increase in the loss, so gradient descent takes a small step in the opposite direction.
+	</p>
+	<p>
+		With a single parameter <i>w</i>, the gradient is the <strong>slope of the loss curve</strong>.
+		A negative slope means a small increase in <i>w</i> lowers the loss. A positive slope
+		means a small decrease lowers it. For a fixed learning rate, a steeper slope gives a larger update.
+	</p>
+	<h2>Adjusting a delivery time estimate</h2>
+	<p>
+		A route planner estimates <strong>20 minutes</strong> for each of two deliveries that
+		take <strong>24 and 26 minutes</strong>. We want to find a single adjustment, <i>w</i>,
+		that reduces the average squared error. Each revised estimate is <strong>20 + w</strong> minutes.
+	</p>
+	<p>
+		At <i>w</i> = 1, both estimates are 21 minutes. The squared errors are 9 and 25, so the
+		average loss is 17 minutes². To decide whether to add more time or less, we need the
+		slope of the loss curve at <i>w</i> = 1.
+	</p>
 	<p>Across all offsets, that average is <strong>L(w) = ½[(w − 4)² + (w − 6)²] = (w − 5)² + 1</strong>. The horizontal axis below shows the offset we can change. The vertical axis shows what that choice costs.</p>
 
 	<figure id="descent-walk" class="lesson-figure">

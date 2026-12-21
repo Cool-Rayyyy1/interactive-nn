@@ -57,13 +57,13 @@
   });
 </script>
 
-<aside class="@min-[60rem]:col-span-3 p-6 flex flex-col gap-6">
-  <div class="flex-1 border border-[#141414] bg-white relative flex flex-col rounded-2xl">
-    <div class="p-4 border-b border-[#141414] flex justify-between items-center bg-[#E4E3E0]/30 ">
-      <h2 class="text-xs tracking-widest opacity-50">Decision Space</h2>
+<aside class="min-w-0 p-4 flex flex-col">
+  <div class="flex-1 border border-[#141414] bg-white relative flex flex-col overflow-hidden rounded-2xl">
+    <div class="px-4 py-3 border-b border-[#141414] flex flex-wrap gap-x-3 gap-y-1 justify-between items-center bg-[#E4E3E0]/30">
+      <h2 class="text-base font-bold tracking-wide text-[#141414]/85">Decision Space</h2>
       <button 
         onclick={ongenerateData}
-        class="text-[10px]  hover:underline cursor-pointer"
+        class="text-sm font-medium underline underline-offset-2 decoration-black/40 hover:decoration-black cursor-pointer"
         id="btn-regen-data"
       >Regenerate Data</button>
     </div>
@@ -90,17 +90,17 @@
     </div>
 
     <div class="p-4 border-t border-[#141414] bg-[#E4E3E0]/30">
-      <div class="flex justify-between items-center text-[10px] opacity-50 mb-2">
+      <div class="flex justify-between items-center text-sm font-semibold text-[#141414]/75 mb-2">
         <span>Legend</span>
       </div>
-      <div class="flex gap-4">
+      <div class="flex flex-wrap gap-x-4 gap-y-2">
         <div class="flex items-center gap-2">
           <div class="w-3 h-3 bg-[#F27D26] rounded-full border border-white"></div>
-          <span class="text-[10px] ">Class A</span>
+          <span class="text-sm">Class A</span>
         </div>
         <div class="flex items-center gap-2">
           <div class="w-3 h-3 bg-[#141414] rounded-full border border-white"></div>
-          <span class="text-[10px] ">Class B</span>
+          <span class="text-sm">Class B</span>
         </div>
       </div>
     </div>

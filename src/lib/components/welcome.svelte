@@ -30,6 +30,8 @@
 
 <style>
 	.welcome { max-width: 50rem; }
+	.welcome p { max-width: 70ch; }
+	.welcome .lesson-lead { max-width: 63ch; }
 	.welcome p + p { margin-top: 1.25em; }
 	footer {
 		margin-top: 2rem;

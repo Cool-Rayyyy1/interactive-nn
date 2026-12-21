@@ -1,6 +1,6 @@
 <script lang="ts">
   import { WEIGHT_NOTATION, BIAS_NOTATION } from '$lib/hooks/useNeuralNetwork.svelte';
-  import { cn } from '$lib/utils';
+  import { Table2 } from 'lucide-svelte';
   import Latex from './Latex.svelte';
 
   interface Props {
@@ -12,51 +12,32 @@
   let { weights, biases, activeElement }: Props = $props();
 </script>
 
-<section class="bg-white overflow-hidden" id="parameter-table">
-  <div class="tech-header bg-[#f5f5f5] border-b border-black/30 p-3 flex justify-between items-center">
-    <h2 class=" text-xs  font-bold tracking-wider ">Parameters</h2>
-  </div>
-  <div class="grid grid-cols-2 divide-x divide-[#141414]">
-    <div class="p-4 bg-white">
-      <h3 class="text-[10px] font-bold  tracking-widest text-[#141414]/60 mb-3 ">Weights (W)</h3>
-      <div class="space-y-1">
-        {#each Object.entries(WEIGHT_NOTATION) as [key, notation]}
-          <div 
-            class={cn(
-              "flex justify-between items-center px-2 py-1.5 text-[11px]  transition-all border-l-2",
-              activeElement === key 
-                ? "bg-[#E4E3E0] border-[#F27D26] text-[#F27D26] font-bold" 
-                : "text-[#141414] border-transparent"
-            )}
-          >
-            <span><Latex math={notation} /></span>
-            <span class={cn("tabular-nums", activeElement === key ? "text-[#F27D26]" : "text-[#141414]")}>
-              {(weights[key] ?? 0).toFixed(4)}
-            </span>
-          </div>
-        {/each}
+<section class="pg-card" id="parameter-table">
+  <div class="pg-heading"><h2 class="pg-title"><Table2 size={18} /> Parameters</h2></div>
+  <div class="columns">
+    {#each [{ name: 'Weights', values: weights, symbols: WEIGHT_NOTATION }, { name: 'Biases', values: biases, symbols: BIAS_NOTATION }] as group}
+      <div>
+        <h3>{group.name}</h3>
+        <dl>
+          {#each Object.entries(group.symbols) as [key, notation]}
+            <div class:current={activeElement === key}>
+              <dt><Latex math={notation} /></dt>
+              <dd>{(group.values[key] ?? 0).toFixed(4)}</dd>
+            </div>
+          {/each}
+        </dl>
       </div>
-    </div>
-    
-    <div class="p-4 bg-white">
-      <h3 class="text-[10px] font-bold  tracking-widest text-[#141414]/60 mb-3 ">Biases (B)</h3>
-      <div class="space-y-1">
-        {#each Object.entries(BIAS_NOTATION) as [key, notation]}
-          <div 
-            class={cn(
-              "flex justify-between items-center px-2 py-1.5 text-[11px]  transition-all border-l-2",
-              activeElement === key 
-                ? "bg-[#E4E3E0] border-[#F27D26] text-[#F27D26] font-bold" 
-                : "text-[#141414] border-transparent"
-            )}
-          >
-            <span><Latex math={notation}/></span>
-            <span class={cn("tabular-nums", activeElement === key ? "text-[#F27D26]" : "text-[#141414]")}>
-              {(biases[key] ?? 0).toFixed(4)}
-            </span>
-          </div>
-        {/each}
-      </div>
-    </div>
+    {/each}
   </div>
 </section>
+
+<style>
+  .columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .columns > div + div { border-left: 1px solid #dddfe3; }
+  h3 { color: var(--muted); font-size: .9rem; font-weight: 650; padding: .65rem .85rem; background: var(--tint); }
+  dl { padding: .25rem .35rem .55rem; }
+  dl div { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; padding: .38rem .5rem; gap: .18rem; font-size: .9rem; }
+  dl div + div { border-top: 1px solid #eceef0; }
+  dt { font-size: 1rem; }
+  .current { background: #ffebda; color: var(--accent); font-weight: 650; border-radius: .45rem; }
+</style>

@@ -1,198 +1,106 @@
 <script lang="ts">
   import type { TrainingStep, NeuronValues } from '$lib/types';
-  import { cn } from '$lib/utils';
   import { WEIGHT_NOTATION, NEURON_NOTATION } from '$lib/hooks/useNeuralNetwork.svelte';
 
   interface Props {
     weights: Record<string, number>;
-    biases: Record<string, number>;
+    deltas: Record<string, number>;
     neuronValues: Record<string, NeuronValues>;
     activeElement: string | null;
     step: TrainingStep;
     target: number;
   }
 
-  let {
-    weights,
-    biases,
-    neuronValues,
-    activeElement,
-    step,
-    target
-  }: Props = $props();
+  let { weights, deltas, neuronValues, activeElement, step, target }: Props = $props();
 
-  const layerX = [100, 300, 500, 700];
-  const neuronY = {
-    'i0': 125, 'i1': 375,
-    'h1_0': 125, 'h1_1': 375,
-    'h2_0': 125, 'h2_1': 375,
-    'o0': 250
+  let width = $state(640);
+  let vertical = $derived(width < 410);
+  const centers: Record<string, [number, number]> = {
+    i0: [100, 125], i1: [100, 375],
+    h1_0: [300, 125], h1_1: [300, 375],
+    h2_0: [500, 125], h2_1: [500, 375],
+    o0: [700, 250]
   };
 
-  const getLayerIdx = (id: string) => {
-    if (id.startsWith('i')) return 0;
-    if (id.startsWith('h1')) return 1;
-    if (id.startsWith('h2')) return 2;
-    return 3;
-  };
+  function position(id: string) {
+    const [layer, row] = centers[id];
+    return vertical ? { x: row, y: layer } : { x: layer, y: row };
+  }
 
-  function getSubscriptParts(text: string) {
-    if (!text) return { base: '' };
-    if (!text.includes('_')) return { base: text };
-    const [base, sub] = text.split('_');
-    const cleanSub = sub.replace(/[{}]/g, '');
-    return { base, sub: cleanSub };
+  function label(notation: string) {
+    return notation.replace(/[{}]/g, '').split('_');
   }
 </script>
 
-<div class="w-full flex justify-center items-center" id="network-visualization">
-  <svg width="73%" height="100%" viewBox="120 0 600 500" class="overflow-visible max-w-4xl">
-    <!-- Connections -->
+<div id="network-visualization" bind:clientWidth={width}>
+  <svg viewBox={vertical ? '10 6 480 866' : '32 26 832 448'} role="img"
+    aria-label="Two inputs, two hidden layers and one output. Target {target.toFixed(2)}.">
     {#each Object.entries(weights) as [key, weight]}
-      {@const [fromId, toId] = key.split('-')}
-      {@const x1 = layerX[getLayerIdx(fromId)]}
-      {@const y1 = neuronY[fromId as keyof typeof neuronY]}
-      {@const x2 = layerX[getLayerIdx(toId)]}
-      {@const y2 = neuronY[toId as keyof typeof neuronY]}
-      
-      {@const isUpdating = activeElement === key}
-      {@const isForwardActive = step === 'forward' && activeElement === toId}
-      {@const isBackwardActive = step === 'backward' && activeElement === fromId}
-
-      {@const fromIdx = parseInt(fromId.slice(-1))}
-      {@const toIdx = parseInt(toId.slice(-1))}
-      {@const isDiagonal = fromIdx !== toIdx}
-      {@const t = isDiagonal ? (fromIdx < toIdx ? 0.25 : 0.75) : 0.5}
-      {@const lx = x1 + (x2 - x1) * t}
-      {@const ly = y1 + (y2 - y1) * t}
-      {@const offset = isDiagonal ? (fromIdx < toIdx ? -12 : 12) : -15}
-      {@const notation = WEIGHT_NOTATION[key] || ''}
-      {@const parts = getSubscriptParts(notation)}
-      
-      <g>
-        <line 
-          x1={x1} y1={y1} x2={x2} y2={y2}
-          stroke={weight > 0 ? '#141414' : '#F27D26'}
-          stroke-width={Math.abs(weight) * 4 + 1.5}
-          stroke-opacity={isUpdating || isForwardActive || isBackwardActive ? 1 : 0.25}
-          class="transition-all duration-500"
-        />
-        
-        {#if isForwardActive}
-          <!-- Key for trigger re-mounting of animate elements -->
-          {#key activeElement}
-            <circle r="5" fill="#F27D26">
-              <animate attributeName="cx" from={String(x1)} to={String(x2)} dur="0.8s" repeatCount="1" fill="freeze" />
-              <animate attributeName="cy" from={String(y1)} to={String(y2)} dur="0.8s" repeatCount="1" fill="freeze" />
-            </circle>
-          {/key}
-        {/if}
-
-        {#if isBackwardActive}
-          {#key activeElement}
-            <circle r="5" fill="#F27D26">
-              <animate attributeName="cx" from={String(x2)} to={String(x1)} dur="0.8s" repeatCount="1" fill="freeze" />
-              <animate attributeName="cy" from={String(y2)} to={String(y1)} dur="0.8s" repeatCount="1" fill="freeze" />
-            </circle>
-          {/key}
-        {/if}
-
-        <!-- Weight Notation -->
-        <g>
-          <text 
-            x={lx} y={ly + offset} 
-            text-anchor="middle" 
-            stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"
-            class="text-[14px]  font-bold select-none opacity-90"
-          >
-            {#if parts.sub}
-              {parts.base}<tspan baseline-shift="sub" font-size="75%">{parts.sub}</tspan>
-            {:else}
-              {parts.base}
-            {/if}
-          </text>
-          <text 
-            x={lx} y={ly + offset} 
-            text-anchor="middle" 
-            class={cn(
-              "text-[14px]  select-none transition-all duration-300",
-              isUpdating ? 'fill-[#F27D26] font-bold' : 'fill-[#141414]/80 font-bold'
-            )}
-          >
-            {#if parts.sub}
-              {parts.base}<tspan baseline-shift="sub" font-size="75%">{parts.sub}</tspan>
-            {:else}
-              {parts.base}
-            {/if}
-          </text>
-        </g>
-      </g>
+      {@const [from, to] = key.split('-')}
+      {@const a = position(from)}
+      {@const b = position(to)}
+      {@const forward = step === 'forward' && activeElement === to}
+      {@const backward = step === 'backward' && activeElement === from}
+      {@const updating = activeElement === key}
+      <line x1={a.x} y1={a.y} x2={b.x} y2={b.y}
+        stroke={weight >= 0 ? '#262b31' : '#e77928'}
+        stroke-width={Math.min(7, Math.abs(weight) * 4 + 1.8)}
+        opacity={updating || forward || backward ? 1 : .32} />
+      {#if forward || backward}
+        {#key activeElement}
+          <circle r="6" fill="#f27d26">
+            <animate attributeName="cx" from={String(forward ? a.x : b.x)} to={String(forward ? b.x : a.x)} dur=".75s" fill="freeze" />
+            <animate attributeName="cy" from={String(forward ? a.y : b.y)} to={String(forward ? b.y : a.y)} dur=".75s" fill="freeze" />
+          </circle>
+        {/key}
+      {/if}
     {/each}
 
-    <!-- Neurons -->
-    {#each Object.entries(neuronValues) as [id, { val, error }]}
-      {@const x = layerX[getLayerIdx(id)]}
-      {@const y = neuronY[id as keyof typeof neuronY]}
-      {@const isInput = id.startsWith('i')}
-      {@const isOutput = id.startsWith('o')}
-      {@const isActive = activeElement === id}
-      {@const notation = NEURON_NOTATION[id] || ''}
-      {@const parts = getSubscriptParts(notation)}
-
-      <g>
-        <circle
-          class="transition-all duration-300"
-          cx={x} cy={y}
-          r="35"
-          fill="#FFFFFF"
-          stroke={isActive ? '#F27D26' : '#141414'}
-          stroke-width={isActive ? 3 : 1.5}
-        />
-        <text 
-          x={x} y={y + 5} 
-          text-anchor="middle" 
-          class={cn(
-            "text-[14px]  font-bold select-none transition-all duration-300",
-            isActive ? 'fill-[#F27D26]' : 'fill-[#141414]'
-          )}
-        >
-          {val.toFixed(3)}
-        </text>
-
-        {#if !isInput && (error !== 0 || step === 'backward')}
-          <text 
-            x={x} y={y + 54} 
-            text-anchor="middle" 
-            class={cn(
-              "text-[11px]  font-bold select-none",
-              isActive && step === 'backward' ? 'fill-[#F27D26]' : 'fill-[#141414]/60'
-            )}
-          >
-            {isOutput ? 'L:' : '∇:'}{isOutput ? (Math.pow(target - val, 2)).toFixed(4) : error.toFixed(4)}
-          </text>
-        {/if}
-
-        <text 
-          x={x} y={y - 50} 
-          text-anchor="middle" 
-          class="font-serif italic text-[#141414]/60 text-[15px] lowercase"
-        >
-          {#if parts.sub}
-            {parts.base}<tspan baseline-shift="sub" font-size="75%">{parts.sub}</tspan>
-          {:else}
-            {parts.base}
-          {/if}
-        </text>
-      </g>
-    {/each}
-
-    <!-- Target Marker -->
-    <g transform={`translate(${layerX[3] + 80}, ${neuronY['o0']})`}>
-      <rect x="-25" y="-25" width="50" height="50" fill="white" stroke="#141414" stroke-width="1.5" stroke-dasharray="3 1.5" />
-      <text text-anchor="middle" y="5" class="text-[14px]  font-bold fill-[#F27D26]">
-        {target.toFixed(2)}
+    {#each Object.keys(weights) as key}
+      {@const [from, to] = key.split('-')}
+      {@const a = position(from)}
+      {@const b = position(to)}
+      {@const diagonal = centers[from][1] !== centers[to][1]}
+      {@const t = !diagonal || to === 'o0' ? .5 : from.endsWith('0') ? .33 : .67}
+      {@const [base, sub] = label(WEIGHT_NOTATION[key])}
+      <text class="label" class:highlight={activeElement === key}
+        x={a.x + (b.x - a.x) * t + (vertical && !diagonal ? 22 : 0)}
+        y={a.y + (b.y - a.y) * t + (vertical || diagonal ? 6 : -13)}>
+        {base}<tspan baseline-shift="sub" font-size="75%">{sub}</tspan>
       </text>
-      <text text-anchor="middle" y="-40" class=" text-[#141414]/60 italic font-serif text-[13px] lowercase">target (y)</text>
+    {/each}
+
+    {#each Object.entries(neuronValues) as [id, { val }]}
+      {@const { x, y } = position(id)}
+      {@const active = activeElement === id}
+      {@const [base, sub] = label(NEURON_NOTATION[id])}
+      <circle cx={x} cy={y} r="44" fill={active ? '#fff3e8' : 'white'}
+        stroke={active ? '#ef7822' : '#24282e'} stroke-width={active ? 4 : 2.3} />
+      <text {x} y={y + 7} class:highlight={active}>{val.toFixed(3)}</text>
+      <text {x} y={y - 60} class="label neuron">
+        {base}<tspan baseline-shift="sub" font-size="75%">{sub}</tspan>
+      </text>
+      {#if (step === 'backward' || step === 'update') && id in deltas}
+        <text {x} y={y + 69} class="delta" class:highlight={active}>δ = {deltas[id].toFixed(5)}</text>
+      {/if}
+    {/each}
+
+    <g transform={vertical ? 'translate(250,824)' : 'translate(810,250)'}>
+      <rect x="-42" y="-28" width="84" height="56" rx="9" fill="white" stroke="#555c64" stroke-width="2" stroke-dasharray="5 4" />
+      <text y="7" class="highlight">{target.toFixed(2)}</text>
+      <text x={vertical ? -105 : 0} y={vertical ? 6 : -45} class="target">Target (y)</text>
     </g>
   </svg>
 </div>
+
+<style>
+  #network-visualization { display: grid; place-items: center; flex: 1; min-width: 0; padding: .45rem; }
+  svg { display: block; width: 100%; max-width: 62rem; }
+  text { text-anchor: middle; font-size: 22px; font-weight: 650; fill: var(--ink); }
+  .label, .delta { paint-order: stroke; stroke: white; stroke-width: 7; stroke-linejoin: round; }
+  .label { font-family: Georgia, serif; font-style: italic; font-size: 25px; font-weight: 600; }
+  .neuron { font-weight: 500; }
+  .target, .delta { font-size: 19px; fill: var(--muted); }
+  text.highlight { fill: var(--accent); }
+  @media (prefers-reduced-motion: reduce) { circle[r="6"] { display: none; } }
+</style>

@@ -1,9 +1,6 @@
 <script lang="ts">
 	import '$lib/underlying-math.css';
-	import { courseSections } from '$lib/course-navigation';
 	import SimpleMinimum from '$lib/components/charts/simple-minimum.svelte';
-
-	const lessons = courseSections.find(section => section.url === '/calculus')?.items ?? [];
 </script>
 
 <svelte:head>
@@ -14,15 +11,15 @@
 	<header>
 		<h1>Underlying Math</h1>
 		<p class="lesson-lead">
-			During training, a <strong>loss function</strong> measures how far a neural network’s
-			predictions are from the target values. How should we adjust the network’s weights
-			to minimize this loss?
+			A neural network learns by adjusting its weights to reduce the difference between
+			its predictions and the target values. Calculus helps us decide which way to adjust
+			each weight and by how much.
 		</p>
 		<p>
-			Calculus helps us answer that question. Imagine changing just one weight while holding
-			the others fixed. The <strong>partial derivative</strong> tells us how quickly the loss
-			changes as we increase that weight. The partial derivatives for all the weights together
-			form the <strong>gradient</strong> of the loss with respect to the weights.
+			A <strong>loss function</strong> measures the prediction error. If we vary one weight
+			while holding the others fixed, the rate at which the loss changes is called a
+			<strong>partial derivative</strong>. Together, the partial derivatives for all the
+			weights form the <strong>gradient</strong> of the loss.
 		</p>
 		<p>
 			<strong>Gradient descent</strong> takes a step in the direction opposite to the gradient.
@@ -86,25 +83,14 @@
 			Both updates move toward <strong>5</strong>, where this curve reaches its minimum loss of 1.
 		</p>
 	</section>
-
-	<nav aria-labelledby="section-content">
-		<h2 id="section-content">Section Content</h2>
-		<ul>
-			{#each lessons as lesson (lesson.url)}
-				<li><a href={lesson.url}>{lesson.title}</a></li>
-			{/each}
-		</ul>
-	</nav>
 </article>
 
 <style>
-	ol, ul {
-		max-width: 70ch;
+	ol {
 		padding-inline-start: 1.6em;
 		color: #374d5b;
+		list-style: decimal;
 	}
-	ol { list-style: decimal; }
-	ul { list-style: disc; }
 	li { margin-block: .55em; padding-inline-start: .25em; }
 	li::marker { color: #0b655e; font-weight: 700; }
 	.takeaway {
