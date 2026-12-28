@@ -19,7 +19,7 @@ export const courseSections: CourseSection[] = [
 			{ title: 'Perceptrons', url: '/getting-started#perceptrons' },
 			{ title: 'Activation Functions', url: '/getting-started#activation-function' },
 			{ title: 'Neural Networks', url: '/getting-started#building-on-perceptrons' },
-			{ title: 'Loss Function', url: '/getting-started#loss-function' }
+			{ title: 'How Does a Neural Network Learn?', url: '/getting-started#loss-function' }
 		]
 	},
 	{

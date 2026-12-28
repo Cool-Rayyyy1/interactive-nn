@@ -3,20 +3,12 @@
   import AppSidebar from '$lib/components/side-bar/app-sidebar.svelte';
   import * as Sidebar from '$lib/components/ui/sidebar/index.js';
 
+  import 'katex/dist/katex.min.css';
   import '../app.css';
 
   // Svelte 5 runes layout：从 $props() 里取 children
   let { children } = $props();
 </script>
-
-<svelte:head>
-  <link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
-    integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV"
-    crossorigin="anonymous"
-  />
-</svelte:head>
 
 <Sidebar.Provider>
   <AppSidebar />

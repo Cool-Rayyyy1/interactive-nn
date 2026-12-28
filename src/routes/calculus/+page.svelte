@@ -93,11 +93,4 @@
 	}
 	li { margin-block: .55em; padding-inline-start: .25em; }
 	li::marker { color: #0b655e; font-weight: 700; }
-	.takeaway {
-		margin-block: 1.25em;
-		padding-inline-start: 1em;
-		border-inline-start: .2em solid #0b655e;
-		color: #172e3d;
-	}
-	.takeaway strong { display: block; }
 </style>

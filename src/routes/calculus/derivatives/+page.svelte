@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '$lib/underlying-math.css';
+	import Equation from '$lib/components/Equation.svelte';
 
 	let variable = $state<'x' | 'w'>('x');
 
@@ -59,9 +60,9 @@
 					</dl>
 					<p class="reading">
 						{#if variable === 'x'}
-							<strong>∂ŷ/∂x = w = 2.5.</strong> Each extra unit of input adds 2.5 to the prediction when the weight stays fixed.
+							<Equation latex={'\\frac{\\partial \\hat y}{\\partial x} = w = 2.5'} />. Each extra unit of input adds 2.5 to the prediction when the weight stays fixed.
 						{:else}
-							<strong>∂ŷ/∂w = x = 2.</strong> Each extra unit of weight adds 2 to the prediction when the input stays fixed.
+							<Equation latex={'\\frac{\\partial \\hat y}{\\partial w} = x = 2'} />. Each extra unit of weight adds 2 to the prediction when the input stays fixed.
 						{/if}
 					</p>
 				</div>
@@ -69,9 +70,10 @@
 		</figure>
 
 		<p>
-			Read <strong>∂ŷ/∂x</strong> as “the derivative of the prediction with respect to the input.”
-			The symbol ∂ marks a <strong>partial derivative</strong>. We vary the quantity in the
-			denominator and hold the other quantities fixed.
+			Read <Equation latex={'\\frac{\\partial \\hat y}{\\partial x}'} /> as “the partial derivative
+			of the prediction with respect to the input.” The symbol <Equation latex={'\\partial'} />
+			tells us to vary one quantity while holding the others fixed. This example has two
+			variables, <var>x</var> and <var>w</var>, so we use partial derivatives throughout.
 		</p>
 		<p>
 			In general, dividing two changes gives the average rate over that step. As the step shrinks
@@ -91,23 +93,32 @@
 		<div class="calculation">
 			<p>At <var>w</var> = 2.5, the prediction is ŷ = 2.5 × 2 = 5 and the loss is ½(5 − 6)² = 0.5.</p>
 			<p>
-				Changing <var>w</var> changes the prediction <strong>ŷ</strong>, which in turn changes
-				the loss <strong>L</strong>. The <strong>chain rule</strong> combines these two rates of change.
+				Keep the input <var>x</var> and target <var>y</var> fixed. Changing the weight
+				<var>w</var> changes the prediction <Equation latex={'\\hat y'} />, which in turn changes
+				the loss <var>L</var>. The <strong>chain rule</strong> combines these two rates of change.
 			</p>
-			<p class="equation">dL/dw = (dL/dŷ) × (dŷ/dw)</p>
+			<div class="lesson-equation">
+				<Equation latex={'\\dfrac{\\partial L}{\\partial w} = \\dfrac{\\partial L}{\\partial \\hat y} \\times \\dfrac{\\partial \\hat y}{\\partial w}'} />
+			</div>
 			<p>
 				<strong>How does the loss depend on the prediction?</strong>
 				Differentiating the square in ½(ŷ − 6)² brings down a factor of 2, which cancels
 				the ½. The derivative of ŷ − 6 with respect to ŷ is 1.
 			</p>
-			<p class="equation">dL/dŷ = ½ × 2(ŷ − 6) × 1 = ŷ − 6 = −1</p>
+			<div class="lesson-equation">
+				<Equation latex={'\\dfrac{\\partial L}{\\partial \\hat y} = \\tfrac12 \\times 2(\\hat y - 6) \\times 1 = \\hat y - 6 = -1'} />
+			</div>
 			<p>
 				<strong>How does the prediction depend on the weight?</strong>
-				In ŷ = wx, the input x stays fixed. The derivative of wx with respect to w is therefore x.
+				In ŷ = wx, the input x stays fixed. The partial derivative of wx with respect to w is therefore x.
 			</p>
-			<p class="equation">dŷ/dw = x = 2</p>
-			<p>Multiplying the two derivatives gives the slope of the loss curve at w = 2.5.</p>
-			<p class="equation">dL/dw = (ŷ − 6) × x = (5 − 6) × 2 = <strong>−2</strong></p>
+			<div class="lesson-equation">
+				<Equation latex={'\\dfrac{\\partial \\hat y}{\\partial w} = x = 2'} />
+			</div>
+			<p>Multiplying the two partial derivatives gives the slope of the loss curve at w = 2.5.</p>
+			<div class="lesson-equation">
+				<Equation latex={'\\dfrac{\\partial L}{\\partial w} = (\\hat y - 6) \\times x = (5 - 6) \\times 2 = -2'} />
+			</div>
 		</div>
 		<p>
 			The negative sign tells us that a small <strong>increase</strong> in the weight lowers the loss.
@@ -137,7 +148,15 @@
 	.result dd span { color: #527675; }
 	.calculation { margin: 1.25rem 0; border-left: 3px solid #6fac9e; padding: .25rem 1rem; background: #f3f8f6; }
 	.calculation p { margin: .65rem 0; }
-	.calculation .equation { color: #164d48; font: 600 clamp(.95rem, 2.5vw, 1.1rem)/1.7 var(--font-sans); }
+	.calculation .lesson-equation {
+		justify-content: flex-start;
+		font-size: clamp(.88rem, 4cqi, 1.04rem);
+	}
+	.calculation :global(.katex) { white-space: normal; }
+	@container lesson (max-width: 20rem) {
+		.calculation { padding-inline: .5rem; }
+		.calculation .lesson-equation { font-size: .82rem; }
+	}
 	@media (max-width: 540px) {
 		.result dl { grid-template-columns: 1fr; gap: .85rem; }
 	}

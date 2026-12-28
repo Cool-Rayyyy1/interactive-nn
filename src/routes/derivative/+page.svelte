@@ -1,8 +1,7 @@
 <script lang="ts">
   import '$lib/components/playground.css';
   import { Calculator, BookOpen, ChartSpline, ChevronLeft, ChevronRight, Play, SlidersHorizontal, Square, RotateCcw, TrendingDown } from 'lucide-svelte';
-  import katex from 'katex';
-  import 'katex/dist/katex.min.css';
+  import Equation from '$lib/components/Equation.svelte';
   import MathPlot from '$lib/components/derivative/MathPlot.svelte';
   import { evaluateFunction, getDerivativeExpr, findLocalMinima } from '$lib/math/derivative-math';
 
@@ -13,14 +12,7 @@
     { name: 'Valley', expr: '0.1x^4 - x^2 + 2', startX: -2.8, range: [-3.3, 3.3] as [number, number] },
   ];
 
-  // Helper inside Svelte to render KaTeX securely
-  function renderMath(math: string, displayMode = false) {
-    try {
-      return katex.renderToString(math, { displayMode, throwOnError: false });
-    } catch (e) {
-      return math;
-    }
-  }
+  const lossDerivative = '\\frac{\\mathrm{d}L}{\\mathrm{d}\\theta}';
 
   // State
   let expression = $state(PRESETS[0].expr);
@@ -59,9 +51,9 @@
     ['\\theta', 'The parameter we adjust'],
     ['L(\\theta)', 'Loss at the current parameter'],
     ['\\eta', 'Learning rate, which sets the step size'],
-    ['dL', 'A small change in loss'],
-    ['d\\theta', 'A small change in the parameter'],
-    ['dL/d\\theta', 'Slope of the loss curve at θ']
+    ['\\mathrm{d}L', 'A small change in loss'],
+    ['\\mathrm{d}\\theta', 'A small change in the parameter'],
+    [lossDerivative, 'Slope of the loss curve at θ']
   ];
 
   // Standard substitutions for Parameter (θ) representations in LaTeX
@@ -264,17 +256,17 @@
     <div class="metrics">
       <div>
         <h3>Loss function</h3>
-        <div class="equation">{@html renderMath(`L(\\theta) = ${latexExpression}`)}</div>
+        <div class="equation"><Equation latex={'L(\\theta) = ' + latexExpression} /></div>
         <strong>L(θ) ≈ {currentLoss.toFixed(4)}</strong>
       </div>
       <div>
         <h3>Derivative</h3>
-        <div class="equation">{@html renderMath(`L'(\\theta) = ${latexDerivative}`)}</div>
-        <strong>L′(θ) ≈ {lossGradient.toFixed(4)}</strong>
+        <div class="equation"><Equation latex={lossDerivative + ' = ' + latexDerivative} /></div>
+        <strong><Equation latex={lossDerivative + ' \\approx ' + lossGradient.toFixed(4)} /></strong>
       </div>
       <div>
         <h3>Update rule</h3>
-        <div class="equation">{@html renderMath('\\theta_{\\text{next}} = \\theta - \\eta \\cdot \\frac{dL}{d\\theta}')}</div>
+        <div class="equation"><Equation latex={'\\theta_{\\text{next}} = \\theta - \\eta \\cdot ' + lossDerivative} /></div>
         <strong>{currentX.toFixed(3)} − {formatRate(learningRate)} × ({lossGradient.toFixed(3)}) ≈ {nextX.toFixed(3)}</strong>
       </div>
     </div>
@@ -285,7 +277,7 @@
       <div class="pg-heading"><h2 class="pg-title"><BookOpen size={18} /> Notation guide</h2></div>
       <dl>
         {#each notation as [symbol, meaning]}
-          <div><dt>{@html renderMath(symbol)}</dt><dd>{meaning}</dd></div>
+          <div><dt><Equation latex={symbol} /></dt><dd>{meaning}</dd></div>
         {/each}
       </dl>
     </section>

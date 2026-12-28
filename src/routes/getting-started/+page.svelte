@@ -143,34 +143,63 @@
 	</section>
 
 	<section>
-		<h2 id="loss-function">Loss Function</h2>
+		<h2 id="loss-function">How Does a Neural Network Learn?</h2>
 		<p>
-			A <strong>loss function</strong> measures how well a neural network performs and guides
-			the adjustment of its weights. In supervised learning, it compares a prediction with
-			the target value for each training example and assigns a number to the error.
+			A neural network learns from training data by adjusting its <strong>weights</strong>,
+			the numerical values that determine how it processes information and makes predictions.
+			A training algorithm guides these adjustments. But how does the network know whether
+			its predictions are good or how its weights should change?
 		</p>
 		<p>
-			Training is an iterative process. The network makes predictions on training examples,
-			calculates the loss, and adjusts its weights to reduce the average loss. Repeating these
-			steps helps the network learn patterns in the data and improve its predictions.
+			First, we need a way to measure the network’s performance. A <strong>loss function</strong>
+			measures the difference between the network’s predictions and the correct answers,
+			called <em>target values</em>, in the training data. A larger loss generally means
+			less accurate predictions. The goal of training is to find weights that minimize this loss.
 		</p>
+		<p>
+			Training is an iterative process. In each iteration, the network makes predictions
+			on training examples, measures the errors using the loss function, and adjusts its
+			weights to reduce the average loss. Repeating these three steps helps the network
+			learn patterns and relationships in the data.
+		</p>
+		<p>How does the network determine which weights to change and by how much? Two techniques work together.</p>
+		<ul class="lesson-points">
+			<li>
+				<a href="/calculus/backpropagation">Backpropagation</a> calculates how sensitive
+				the loss is to each weight. This tells us whether increasing or decreasing
+				that weight a little would reduce the error.
+			</li>
+			<li>
+				<a href="/calculus/gradient-descent">Gradient descent</a> uses this information
+				to update each weight in the direction expected to reduce the loss. The
+				<strong>learning rate</strong> controls the size of each adjustment.
+				For the same gradient, a larger learning rate gives a bigger step and a smaller
+				one gives a more gradual change.
+			</li>
+		</ul>
+		<p>
+			After each update, the network makes new predictions and calculates the loss again.
+			Over many iterations, it can find weights that produce more accurate predictions.
+		</p>
+		<p class="takeaway">
+			<strong>The key idea</strong>
+			Memorizing the training answers alone won’t tell the network what to predict for a new input.
+			By repeatedly measuring its errors and adjusting its weights, the network can learn
+			patterns that help it make accurate predictions on new examples.
+		</p>
+
+		<h3>Try measuring a prediction error</h3>
 		<p>
 			Suppose the network predicts 23 °C and the actual temperature is 20 °C.
 			The forecast is 3 °C too high, so the <strong>squared error</strong> is 3 × 3 = 9 °C².
 			Drag the orange point or move the slider. Which prediction brings the loss to zero?
 		</p>
-
 		<LossExplorer />
-
 		<p>
-			Each point on the curve scores one forecast. Averaging the squared errors across many
-			training examples gives the <strong>mean squared error (MSE)</strong>. This tells us how
-			closely the network’s predictions match the observed temperatures overall.
-		</p>
-		<p>
-			Watch the loss change as you adjust weights in
-			<a href={interactiveVisualization.training.url}>{interactiveVisualization.training.title}</a>,
-			or explore how the network chooses its updates in <a href="/calculus">Underlying Math</a>.
+			Here you changed one prediction by hand. During training, the network adjusts its
+			weights to reduce the average squared error across many forecasts. This average is
+			the <strong>mean squared error (MSE)</strong>. Watch the loss change as you adjust
+			weights in <a href={interactiveVisualization.training.url}>{interactiveVisualization.training.title}</a>.
 		</p>
 	</section>
 </article>
