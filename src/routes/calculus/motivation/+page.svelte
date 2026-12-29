@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '$lib/underlying-math.css';
+	import Equation from '$lib/components/Equation.svelte';
 	import { Axis, Chart, Spline, Svg } from 'layerchart';
 
 	const input = 2;
@@ -25,32 +26,54 @@
 </svelte:head>
 
 <article class="math-lesson">
-	<header>
-		<h1>Motivation</h1>
+	<h1>Motivation</h1>
+	<section>
+		<h2>Why Learn the Mathematics Behind Neural Networks?</h2>
 		<p class="lesson-lead">
-			The loss tells us how far a prediction is from its target. The slope of the loss
-			curve tells us whether to increase or decrease a weight to improve the prediction.
+			A neural network may look complicated, with thousands or even billions of adjustable
+			weights. Yet its basic operations rely on mathematical ideas you may already have
+			encountered in school.
 		</p>
-	</header>
+		<ul class="lesson-points">
+			<li><strong>Algebra</strong> shows how a neuron combines inputs with weights to produce an output.</li>
+			<li><strong>Functions</strong> describe how information passes from one layer to the next and how simple operations combine to model complex patterns.</li>
+			<li><strong>Calculus</strong> helps us work out which weights to change and by how much to improve a prediction.</li>
+			<li><strong>Optimization</strong> helps a network gradually reduce its errors through methods such as <a href="/calculus/gradient-descent">gradient descent</a>.</li>
+		</ul>
+		<p>
+			These mathematical ideas make modern AI possible. Understanding them helps you see
+			how a network learns, why it sometimes makes mistakes, and what its limitations are.
+			You can use that understanding to build and improve AI systems yourself.
+		</p>
+	</section>
 
 	<section>
 		<h2>How one weight affects the prediction</h2>
 		<p>
-			Consider a single neuron with one input, <strong>x = 2</strong>, and a target value of
-			<strong>y = 6</strong>. With a linear output and zero bias, the prediction is
-			<strong>ŷ = wx</strong>. When the weight is 2, the neuron predicts 2 × 2 = 4,
-			which is 2 below the target.
+			Consider a single neuron with one input <var>x</var>, one weight <var>w</var>, and zero bias.
+			It makes a prediction using the linear function <Equation latex={'\\hat y = wx'} />.
+			If <strong>x = 2</strong> and <strong>w = 2</strong>, the neuron predicts
+			<Equation latex={'\\hat y = 2 \\times 2 = 4'} />. The target is <strong>y = 6</strong>,
+			so the prediction is 2 below the target.
 		</p>
 		<p>
-			For this example, we define the <strong>loss</strong> as half the squared error,
-			<span class="math-expression">L = ½(ŷ − 6)²</span>. The initial loss is ½(4 − 6)² = 2.
-			As the prediction approaches 6, the loss approaches zero.
+			To measure how far the prediction is from the target, we use a quantity called the
+			<strong>loss</strong>. For this example, we define the loss as half the squared error.
+			Substituting the prediction and the target gives
+		</p>
+		<div class="lesson-equation">
+			<Equation latex={'L = \\tfrac{1}{2}(\\hat y - y)^2 = \\tfrac{1}{2}(4 - 6)^2 = 2'} />
+		</div>
+		<p>
+			A smaller loss means a more accurate prediction. <strong>Try the interactive demo below.</strong>
+			Adjust the neuron’s weight and watch how the loss changes.
+			Can you find the weight that produces the smallest loss?
 		</p>
 
 		<figure class="lesson-figure" id="motivation-weight-figure">
 			<figcaption>
 				<strong>One weight, one loss curve</strong>
-				<span>Move the weight from 2 to 4. Follow the point as the prediction passes the target.</span>
+				<span>Move the slider to change the weight. The input stays at 2 and the target stays at 6.</span>
 			</figcaption>
 
 			<div class="figure-paper experiment">
@@ -93,28 +116,41 @@
 			</div>
 			<p class="interpretation">
 				{#if prediction < target}
-					The prediction is <strong>{target - prediction} below</strong> the target. Increasing the weight toward 3 brings the prediction closer and lowers the loss.
+					The prediction is <strong>{target - prediction} below</strong> the target. Move the weight a little to the right to lower the loss.
 				{:else if prediction > target}
-					The prediction is <strong>{prediction - target} above</strong> the target. Decreasing the weight toward 3 brings the prediction closer and lowers the loss.
+					The prediction is <strong>{prediction - target} above</strong> the target. Move the weight a little to the left to lower the loss.
 				{:else}
-					The prediction <strong>matches the target</strong>. Moving the weight in either direction makes the loss rise.
+					At <strong>w = {weight}</strong>, the prediction matches the target. The loss is zero. Moving the weight in either direction makes the loss rise.
 				{/if}
 			</p>
 		</figure>
 	</section>
 
 	<section>
-		<h2>Which way should the weight move?</h2>
-		<p>At <strong>w = 2</strong>, the prediction is 4. At <strong>w = 4</strong>, it is 8. Both predictions miss by two and get the same loss. The curve slopes downhill to the right at the first weight and to the left at the second.</p>
-		<p>Its steepness matters, too. Moving the weight from 2 to 2.25 drops the loss from 2 to 1.125. The same quarter-step from 2.75 to 3 drops it by only 0.125. Near the bottom, the same change in weight has a smaller effect on the loss.</p>
-		<p>A larger network has many weights, each with its own effect on the loss. Calculus tells us the direction and steepness for each weight while the others stay fixed. A training algorithm uses this information to choose its next update.</p>
-		<p><a href="/calculus/derivatives">Measure a small change in the input →</a></p>
+		<h2>Which Way Should the Weight Move?</h2>
+		<p>
+			At <strong>w = 2</strong>, the neuron predicts 4. At <strong>w = 4</strong>, it predicts 8.
+			Both predictions are 2 away from the target of 6, so both give a loss of 2.
+			But look at the curve. At <var>w</var> = 2, moving to the right lowers the loss.
+			At <var>w</var> = 4, moving to the left lowers it. The direction that reduces the loss
+			depends on where we are on the curve.
+		</p>
+		<p>
+			The steepness of the curve also matters. Increasing the weight from 2 to 2.25 reduces
+			the loss from 2 to 1.125. Increasing it from 2.75 to 3 reduces the loss by only 0.125.
+			Closer to the minimum, the same change in weight has a smaller effect on the loss.
+		</p>
+		<p>
+			<strong>How can a neural network determine which direction to adjust each weight and by how much?</strong>
+			Calculus gives us a tool called the <a href="/calculus/derivatives">derivative</a>.
+			It tells us the direction and steepness of the slope at the current weight.
+		</p>
 	</section>
 </article>
 
 <style>
 	.lesson-figure { container-type: inline-size; }
-	.math-expression { white-space: nowrap; }
+	h1 + section h2 { margin-top: 1em; }
 	.experiment { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(12rem, 1fr); }
 	.plot { min-width: 0; padding: 1.1rem 1.25rem .9rem; }
 	.axis-title, .limits { font-size: .8rem; line-height: 1.4; color: #405d69; }

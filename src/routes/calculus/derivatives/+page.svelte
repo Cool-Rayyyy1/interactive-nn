@@ -22,9 +22,10 @@
 <article class="math-lesson">
 	<h1>Derivatives</h1>
 	<p class="lesson-lead">
-		A derivative measures how quickly one quantity changes as another varies.
-		For a neuron, it tells us how sensitive the prediction is to a small change in an input
-		or a weight.
+		A <strong>derivative</strong> measures how quickly one quantity changes when another
+		quantity changes. In a neural network, it tells us how sensitive the prediction or loss
+		is to a small change in an input or a weight. In other words, it helps us understand
+		how changing one number inside the network affects its output.
 	</p>
 
 	<section>
